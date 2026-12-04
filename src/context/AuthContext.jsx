@@ -1,0 +1,295 @@
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [studentProfile, setStudentProfile] = useState(null);
+  const [companyProfile, setCompanyProfile] = useState(null);
+  const [latestCv, setLatestCv] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadAccountData = useCallback(async (authUser) => {
+    if (!supabase || !authUser) {
+      setProfile(null);
+      setStudentProfile(null);
+      setCompanyProfile(null);
+      setLatestCv(null);
+      return null;
+    }
+
+    let { data: prof, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    // If trigger didn't run or raced right after OAuth signup, create minimal profile safely
+    if (!prof && !error) {
+      const metaRole =
+        authUser.user_metadata?.role === "company" ? "company" : "student";
+      const fallbackName =
+        authUser.user_metadata?.full_name ||
+        authUser.user_metadata?.name ||
+        authUser.email?.split("@")[0] ||
+        "User";
+
+      const { data: inserted } = await supabase
+        .from("profiles")
+        .upsert({
+          id: authUser.id,
+          email: authUser.email,
+          full_name: fallbackName,
+          phone: authUser.user_metadata?.phone || "",
+          role: metaRole,
+        })
+        .select("*")
+        .single();
+      prof = inserted;
+    }
+
+    setProfile(prof || null);
+
+    if (prof?.role === "student") {
+      const [{ data: sp }, { data: cv }] = await Promise.all([
+        supabase
+          .from("student_profiles")
+          .select("*")
+          .eq("id", authUser.id)
+          .maybeSingle(),
+        supabase
+          .from("cv_analyses")
+          .select("*")
+          .eq("student_id", authUser.id)
+          .eq("is_valid_cv", true)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      setStudentProfile(sp || null);
+      setLatestCv(cv || null);
+      setCompanyProfile(null);
+    } else if (prof?.role === "company") {
+      const { data: cp } = await supabase
+        .from("companies")
+        .select("*")
+        .eq("owner_id", authUser.id)
+        .maybeSingle();
+      setCompanyProfile(cp || null);
+      setStudentProfile(null);
+      setLatestCv(null);
+    } else {
+      setStudentProfile(null);
+      setCompanyProfile(null);
+      setLatestCv(null);
+    }
+
+    return prof;
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!active) return;
+      const currentSession = data?.session || null;
+      setSession(currentSession);
+      setUser(currentSession?.user || null);
+      if (currentSession?.user) {
+        await loadAccountData(currentSession.user);
+      }
+      if (active) setLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      async (_event, nextSession) => {
+        if (!active) return;
+        setSession(nextSession || null);
+        setUser(nextSession?.user || null);
+        if (nextSession?.user) {
+          await loadAccountData(nextSession.user);
+        } else {
+          setProfile(null);
+          setStudentProfile(null);
+          setCompanyProfile(null);
+          setLatestCv(null);
+        }
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, [loadAccountData]);
+
+  const signIn = async ({ email, password }) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        error: new Error(
+          "Supabase is not configured. Copy .env.example to .env and add your Supabase URL and anon key."
+        ),
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error) return { error };
+
+    const loadedProfile = data.user ? await loadAccountData(data.user) : null;
+    if (loadedProfile && loadedProfile.is_active === false) {
+      await supabase.auth.signOut();
+      return {
+        error: new Error(
+          "This account has been deactivated by an administrator. Please contact E-Stage Support."
+        ),
+      };
+    }
+
+    return { data, profile: loadedProfile };
+  };
+
+  const signUp = async ({ fullName, email, phone, password, role }) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        error: new Error(
+          "Supabase is not configured. Copy .env.example to .env and add your Supabase URL and anon key."
+        ),
+      };
+    }
+
+    const safeRole = role === "company" ? "company" : "student";
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth`,
+        data: {
+          full_name: fullName.trim(),
+          phone: phone.trim(),
+          role: safeRole,
+        },
+      },
+    });
+
+    if (error) return { error };
+
+    const needsEmailConfirmation = Boolean(data.user && !data.session);
+    if (data.session?.user) {
+      await loadAccountData(data.session.user);
+    }
+
+    return { data, needsEmailConfirmation };
+  };
+
+  const signInWithGoogle = async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        error: new Error(
+          "Supabase is not configured. Please configure .env first."
+        ),
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
+    });
+
+    return { data, error };
+  };
+
+  const resendVerification = async (email) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { error: new Error("Supabase is not configured.") };
+    }
+    return supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth`,
+      },
+    });
+  };
+
+  const resetPassword = async (email) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { error: new Error("Supabase is not configured.") };
+    }
+    return supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+  };
+
+  const updatePassword = async (newPassword) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { error: new Error("Supabase is not configured.") };
+    }
+    return supabase.auth.updateUser({ password: newPassword });
+  };
+
+  const signOut = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setSession(null);
+    setUser(null);
+    setProfile(null);
+    setStudentProfile(null);
+    setCompanyProfile(null);
+    setLatestCv(null);
+  };
+
+  const refreshAccountData = useCallback(async () => {
+    if (user) {
+      return loadAccountData(user);
+    }
+    return null;
+  }, [user, loadAccountData]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        user,
+        profile,
+        studentProfile,
+        companyProfile,
+        latestCv,
+        loading,
+        isAuthenticated: Boolean(user && session),
+        role: profile?.role || null,
+        signIn,
+        signUp,
+        signInWithGoogle,
+        resendVerification,
+        resetPassword,
+        updatePassword,
+        signOut,
+        refreshAccountData,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}
