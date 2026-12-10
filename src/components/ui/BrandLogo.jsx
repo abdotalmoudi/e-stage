@@ -2,8 +2,8 @@ import logoImg from "./logo.png";
 
 export function BrandLogo({ size = "md" }) {
   const sizes = {
-    sm: "h-10",
-    md: "h-12",
+    sm: "h-15",
+    md: "h-22",
     lg: "h-16",
   };
 
