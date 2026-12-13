@@ -9,8 +9,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
+  COMPANY_SECTORS,
   INTERNSHIP_TYPES,
   MOROCCO_CITIES,
+  MOROCCO_REGIONS,
   SKILL_CATALOG,
   STUDY_FIELDS,
 } from "../../data/constants";
@@ -23,12 +25,16 @@ export default function CompanyProfilePage() {
   const [form, setForm] = useState({
     name: "",
     logo_url: "",
-    industry: "Technology & Consulting",
+    industry: "IT & Software Development",
     city: "Casablanca",
+    region: "Casablanca-Settat",
     cities: ["Casablanca"],
+    address: "",
     description: "",
     website: "",
+    careers_url: "",
     official_email: "",
+    official_phone: "",
     hr_contact_name: "",
     department: "Human Resources",
     study_fields: [],
@@ -47,10 +53,14 @@ export default function CompanyProfilePage() {
       logo_url: companyProfile.logo_url || "",
       industry: companyProfile.industry || "Technology & Consulting",
       city: companyProfile.city || "Casablanca",
+      region: companyProfile.region || "Casablanca-Settat",
       cities: companyProfile.cities || [companyProfile.city || "Casablanca"],
+      address: companyProfile.address || "",
       description: companyProfile.description || "",
       website: companyProfile.website || "",
+      careers_url: companyProfile.careers_url || "",
       official_email: companyProfile.official_email || "",
+      official_phone: companyProfile.official_phone || "",
       hr_contact_name: companyProfile.hr_contact_name || "",
       department: companyProfile.department || "Human Resources",
       study_fields: companyProfile.study_fields || [],
@@ -106,11 +116,19 @@ export default function CompanyProfilePage() {
           logo_url: form.logo_url,
           industry: form.industry.trim(),
           city: form.city,
+          region: form.region,
           cities: form.cities.length ? form.cities : [form.city],
+          address: form.address.trim() || null,
           description: form.description.trim(),
           website: form.website.trim(),
+          careers_url: form.careers_url.trim() || null,
           official_email: form.official_email.trim() || null,
+          official_phone: form.official_phone.trim() || null,
           hr_contact_name: form.hr_contact_name.trim(),
+          verification_status:
+            companyProfile.verification_status === "verified"
+              ? "verified"
+              : "pending_verification",
           department: form.department.trim(),
           study_fields: form.study_fields,
           internship_types: form.internship_types,
@@ -220,6 +238,20 @@ export default function CompanyProfilePage() {
             />
           </div>
           <div>
+            <label className="mb-1 block text-xs font-semibold">Region (Morocco)</label>
+            <select
+              className="estage-input"
+              value={form.region}
+              onChange={(e) => setForm({ ...form, region: e.target.value })}
+            >
+              {MOROCCO_REGIONS.map((r) => (
+                <option key={r.code} value={r.en}>
+                  {r.en}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
             <label className="mb-1 block text-xs font-semibold">Headquarters / Primary City</label>
             <select
               className="estage-input"
@@ -233,6 +265,15 @@ export default function CompanyProfilePage() {
               ))}
             </select>
           </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold">Street Address (Publicly Verifiable)</label>
+            <input
+              placeholder="e.g. Casanearshore, Boulevard Al Qods, Casablanca"
+              className="estage-input"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+            />
+          </div>
           <div>
             <label className="mb-1 block text-xs font-semibold">Official Website</label>
             <input
@@ -241,6 +282,25 @@ export default function CompanyProfilePage() {
               className="estage-input"
               value={form.website}
               onChange={(e) => setForm({ ...form, website: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Careers / Internship Portal URL</label>
+            <input
+              type="url"
+              placeholder="https://www.company.ma/careers"
+              className="estage-input"
+              value={form.careers_url}
+              onChange={(e) => setForm({ ...form, careers_url: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Official Phone (Optional)</label>
+            <input
+              placeholder="+212 5 ..."
+              className="estage-input"
+              value={form.official_phone}
+              onChange={(e) => setForm({ ...form, official_phone: e.target.value })}
             />
           </div>
           <div>

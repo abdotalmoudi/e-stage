@@ -1,4 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { useAuth } from "./AuthContext";
 
 const SubscriptionContext = createContext(null);
 
@@ -26,57 +28,80 @@ export const PREMIUM_PLANS = [
     price: 799,
     duration: "365 days",
     days: 365,
-    description: "Year-round priority applications and support.",
+    description: "Year-round verified contact access and priority support.",
   },
 ];
 
 export function SubscriptionProvider({ children }) {
-  const [subscription, setSubscription] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("estage_subscription"));
-    } catch {
-      return null;
+  const { user, role } = useAuth();
+  const [subscription, setSubscription] = useState(null);
+  const [pendingRequest, setPendingRequest] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const loadSubscription = useCallback(async () => {
+    if (!supabase || !user?.id) {
+      setSubscription(null);
+      setPendingRequest(null);
+      return;
     }
-  });
+    setLoading(true);
+    const { data } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5);
 
-  const isPremium =
-    subscription?.status === "active" && subscription?.expiresAt > Date.now();
-
-  const subscribe = (plan) => {
-    const durations = {
-      Mensuel: 30,
-      Trimestriel: 90,
-      Annuel: 365,
-    };
-
-    const days = plan.days || durations[plan.name] || 30;
-    const newSubscription = {
-      status: "active",
-      plan: plan.name,
-      price: plan.price,
-      startedAt: Date.now(),
-      expiresAt: Date.now() + days * 24 * 60 * 60 * 1000,
-    };
-
-    localStorage.setItem(
-      "estage_subscription",
-      JSON.stringify(newSubscription)
+    const rows = data || [];
+    const activeSub = rows.find(
+      (s) =>
+        s.status === "active" &&
+        (!s.expires_at || new Date(s.expires_at).getTime() > Date.now())
     );
-    setSubscription(newSubscription);
-  };
+    const pendingSub = rows.find((s) => s.status === "pending");
+    setSubscription(activeSub || null);
+    setPendingRequest(pendingSub || null);
+    setLoading(false);
+  }, [user?.id]);
 
-  const cancelDemoSubscription = () => {
-    localStorage.removeItem("estage_subscription");
-    setSubscription(null);
+  useEffect(() => {
+    loadSubscription();
+  }, [loadSubscription]);
+
+  // Entitlement is enforced server-side via RLS & subscriptions table (admins also have oversight access)
+  const isPremium = Boolean(subscription) || role === "admin";
+
+  const requestPremiumActivation = async (plan, paymentReference = "") => {
+    if (!supabase || !user?.id) {
+      return { error: new Error("Authentication required.") };
+    }
+    const { data, error } = await supabase
+      .from("subscriptions")
+      .insert({
+        user_id: user.id,
+        plan_name: plan.name,
+        status: "pending",
+        price_dh: plan.price,
+        payment_reference: paymentReference.trim(),
+      })
+      .select("*")
+      .single();
+
+    if (!error) {
+      setPendingRequest(data);
+    }
+    return { data, error };
   };
 
   return (
     <SubscriptionContext.Provider
       value={{
         subscription,
+        pendingRequest,
+        loading,
         isPremium,
-        subscribe,
-        cancelDemoSubscription,
+        requestPremiumActivation,
+        refreshSubscription: loadSubscription,
       }}
     >
       {children}

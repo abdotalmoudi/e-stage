@@ -23,7 +23,6 @@ import { Badge } from "../../components/ui/Primitives";
 import SubscriptionModal from "../../components/premium/SubscriptionModal";
 import PremiumApplyDetailsModal from "../../components/premium/PremiumApplyDetailsModal";
 import PremiumApplyWizardModal from "../../components/premium/PremiumApplyWizardModal";
-import Support24x7Drawer from "../../components/premium/Support24x7Drawer";
 
 export default function ApplyPage() {
   const [searchParams] = useSearchParams();
@@ -58,7 +57,6 @@ export default function ApplyPage() {
   const [showSub, setShowSub] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
-  const [showSupport, setShowSupport] = useState(false);
 
   useEffect(() => {
     Promise.all([fetchAllCompanies(), fetchActiveOffers()]).then(
@@ -520,7 +518,10 @@ export default function ApplyPage() {
         open={showDetails}
         company={selectedCompany}
         onClose={() => setShowDetails(false)}
-        onSupport={() => setShowSupport(true)}
+        onSupport={() => {
+          setShowDetails(false);
+          navigate("/support");
+        }}
         onStartWizard={() => setShowWizard(true)}
       />
       <PremiumApplyWizardModal
@@ -533,10 +534,6 @@ export default function ApplyPage() {
           setShowWizard(false);
           navigate("/student/applications");
         }}
-      />
-      <Support24x7Drawer
-        open={showSupport}
-        onClose={() => setShowSupport(false)}
       />
     </div>
   );

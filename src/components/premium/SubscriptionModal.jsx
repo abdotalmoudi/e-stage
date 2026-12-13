@@ -1,22 +1,33 @@
 import { useState } from "react";
-import { Check, Crown, Headphones, MailCheck, Shield } from "lucide-react";
+import { Check, Crown, Headphones, Mail, MailCheck, Shield } from "lucide-react";
 import { PREMIUM_PLANS, useSubscription } from "../../context/SubscriptionContext";
+import { OFFICIAL_SUPPORT_EMAIL, OFFICIAL_SUPPORT_MAILTO } from "../../data/constants";
 import { Modal } from "../ui/Primitives";
 
-export default function SubscriptionModal({ open, onClose, onSubscribed }) {
-  const { subscribe } = useSubscription();
+export default function SubscriptionModal({ open, onClose }) {
+  const { pendingRequest, requestPremiumActivation } = useSubscription();
   const [selected, setSelected] = useState("Trimestriel");
+  const [paymentRef, setPaymentRef] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
 
-  const handleSubscribe = () => {
+  const handleRequest = async () => {
     const plan = PREMIUM_PLANS.find((p) => p.name === selected) || PREMIUM_PLANS[1];
     setLoading(true);
-    setTimeout(() => {
-      subscribe(plan);
-      setLoading(false);
-      onClose?.();
-      onSubscribed?.();
-    }, 550);
+    setFeedback({ type: "", text: "" });
+
+    const { error } = await requestPremiumActivation(plan, paymentRef);
+    setLoading(false);
+
+    if (error) {
+      setFeedback({ type: "error", text: error.message });
+      return;
+    }
+
+    setFeedback({
+      type: "success",
+      text: `Premium activation request (${plan.name}) recorded. An E-STAGE administrator will verify and activate your subscription. You can also contact ${OFFICIAL_SUPPORT_EMAIL}.`,
+    });
   };
 
   return (
@@ -24,8 +35,8 @@ export default function SubscriptionModal({ open, onClose, onSubscribed }) {
       open={open}
       onClose={onClose}
       maxWidth="max-w-3xl"
-      title="Unlock E-Stage Premium Apply"
-      subtitle="Upgrade your application experience with verified contact access, CV preview, and priority support."
+      title="E-STAGE Premium Apply"
+      subtitle="Unlock verified official recruitment emails, HR contact details, and priority support — enforced securely via Supabase RLS."
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-violet-100 bg-lavender-50 p-4 dark:border-navy-700 dark:bg-navy-850">
@@ -33,10 +44,10 @@ export default function SubscriptionModal({ open, onClose, onSubscribed }) {
             <MailCheck className="h-5 w-5" />
           </div>
           <h3 className="mt-3 font-display text-sm font-bold text-navy-950 dark:text-white">
-            Verified Recruitment Contacts & Priority Workflow
+            Verified Recruitment Contacts
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            Access verified HR emails when available, preview your complete dossier, and highlight your application as Premium.
+            Unlock verified HR recruitment emails, phone contacts (when available), careers URLs, one-click Copy Email, and direct mailto outreach.
           </p>
         </div>
 
@@ -45,16 +56,20 @@ export default function SubscriptionModal({ open, onClose, onSubscribed }) {
             <Headphones className="h-5 w-5" />
           </div>
           <h3 className="mt-3 font-display text-sm font-bold text-navy-950 dark:text-white">
-            Priority E-Stage Support
+            Priority E-STAGE Support
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            Dedicated assistance via our Support desk and direct WhatsApp channel (0775235444).
+            Dedicated human escalation and support via{" "}
+            <a href={OFFICIAL_SUPPORT_MAILTO} className="font-semibold underline">
+              {OFFICIAL_SUPPORT_EMAIL}
+            </a>
+            .
           </p>
         </div>
       </div>
 
       <h3 className="mt-6 font-display text-sm font-bold text-navy-950 dark:text-white">
-        Choose your subscription plan
+        Choose your plan
       </h3>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -101,21 +116,60 @@ export default function SubscriptionModal({ open, onClose, onSubscribed }) {
         })}
       </div>
 
-      <div className="mt-6 space-y-3">
+      {pendingRequest && (
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-200">
+          You already have a pending activation request for{" "}
+          <strong>{pendingRequest.plan_name}</strong>. Contact{" "}
+          <a href={OFFICIAL_SUPPORT_MAILTO} className="font-semibold underline">
+            {OFFICIAL_SUPPORT_EMAIL}
+          </a>{" "}
+          to expedite verification.
+        </div>
+      )}
+
+      {feedback.text && (
+        <div
+          className={`mt-4 rounded-xl border p-3 text-xs ${
+            feedback.type === "error"
+              ? "border-rose-200 bg-rose-50 text-rose-700"
+              : "border-emerald-200 bg-emerald-50 text-emerald-800"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <div className="mt-5 space-y-3">
+        <div>
+          <label className="mb-1 block text-xs font-semibold">
+            Payment / Transfer Reference (Optional)
+          </label>
+          <input
+            value={paymentRef}
+            onChange={(e) => setPaymentRef(e.target.value)}
+            placeholder="Receipt or transfer ID (if already paid)"
+            className="estage-input"
+          />
+        </div>
+
         <button
           type="button"
-          onClick={handleSubscribe}
+          onClick={handleRequest}
           disabled={loading}
           className="estage-btn-primary w-full py-3.5"
         >
           <Crown className="h-4 w-4" />
           <span>
-            {loading ? "Activating Premium..." : "Activate Premium Apply"}
+            {loading ? "Submitting Request..." : "Request Premium Activation"}
           </span>
         </button>
+
         <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-400">
-          <Shield className="h-3.5 w-3.5" />
-          Demo subscription mode — no real payment gateway is charged.
+          <Shield className="h-3.5 w-3.5 shrink-0" />
+          Entitlement is verified server-side in Supabase (never unlocked client-side). Questions?{" "}
+          <a href={OFFICIAL_SUPPORT_MAILTO} className="inline-flex items-center gap-1 underline">
+            <Mail className="h-3 w-3" /> {OFFICIAL_SUPPORT_EMAIL}
+          </a>
         </p>
       </div>
     </Modal>

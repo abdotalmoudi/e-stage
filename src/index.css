@@ -7,6 +7,15 @@
     scroll-behavior: smooth;
   }
 
+  [dir="rtl"] body,
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] h4,
+  [dir="rtl"] .font-display {
+    font-family: "Cairo", "Inter", system-ui, sans-serif;
+  }
+
   h1,
   h2,
   h3,
@@ -23,11 +32,15 @@
 
 @layer components {
   .estage-card {
-    @apply rounded-2xl border border-lavender-200/80 bg-white shadow-soft transition-all duration-200 dark:border-navy-700/80 dark:bg-navy-900/85 dark:backdrop-blur-md;
+    @apply rounded-2xl border border-lavender-200/80 bg-white/95 shadow-soft transition-all duration-200 dark:border-navy-700/80 dark:bg-navy-900/85 dark:backdrop-blur-md;
   }
 
   .estage-card-hover {
     @apply estage-card hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-card dark:hover:border-violet-600/70;
+  }
+
+  .estage-glass {
+    @apply border border-white/40 bg-white/75 backdrop-blur-xl dark:border-navy-700/60 dark:bg-navy-900/75;
   }
 
   .estage-input {
@@ -35,7 +48,7 @@
   }
 
   .estage-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-violet-700 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition-all duration-200 hover:-translate-y-0.5 hover:from-violet-700 hover:to-blue-700 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
   }
 
   .estage-btn-secondary {
@@ -45,6 +58,32 @@
   .estage-btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-lavender-100 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-violet-300;
   }
+}
+
+/* Leaflet map & popup integration */
+.leaflet-container {
+  font-family: "Inter", "Cairo", system-ui, sans-serif;
+  z-index: 1;
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #0e1428;
+  color: #f3effe;
+  border: 1px solid #1e2949;
+}
+
+.estage-cluster-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #6d28d9, #2563eb);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px -4px rgba(109, 40, 217, 0.55);
 }
 
 /* Custom sleek scrollbar */

@@ -2,8 +2,8 @@ import logoImg from "./logo.png";
 
 export function BrandLogo({ size = "md" }) {
   const sizes = {
-    sm: "h-15",
-    md: "h-22",
+    sm: "h-10",
+    md: "h-12",
     lg: "h-16",
   };
 
@@ -13,7 +13,7 @@ export function BrandLogo({ size = "md" }) {
     <div className="inline-flex items-center select-none">
       <img
         src={logoImg}
-        alt="S-Stage"
+        alt="E-STAGE"
         className={`${height} w-auto max-w-full object-contain`}
       />
     </div>

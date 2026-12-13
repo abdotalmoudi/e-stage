@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 
 const ThemeContext = createContext(null);
 
@@ -23,7 +24,19 @@ export function ThemeProvider({ children }) {
     }
   }, [dark]);
 
-  const toggleTheme = () => setDark((prev) => !prev);
+  const toggleTheme = async () => {
+    const nextDark = !dark;
+    setDark(nextDark);
+    if (supabase) {
+      const { data } = await supabase.auth.getUser();
+      if (data?.user?.id) {
+        await supabase.from("user_preferences").upsert({
+          user_id: data.user.id,
+          theme: nextDark ? "dark" : "light",
+        });
+      }
+    }
+  };
 
   return (
     <ThemeContext.Provider value={{ dark, setDark, toggleTheme }}>

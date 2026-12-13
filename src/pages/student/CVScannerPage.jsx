@@ -111,7 +111,7 @@ export default function CVScannerPage() {
         id: user.id,
         skills: mergedSkills,
       };
-      if (!studentProfile?.university && activeResult.extractedProfile?.studyField) {
+      if (!studentProfile?.study_field && activeResult.extractedProfile?.studyField) {
         updates.study_field = activeResult.extractedProfile.studyField;
       }
       if (activeResult.extractedProfile?.city) {

@@ -1,19 +1,65 @@
+export const OFFICIAL_SUPPORT_EMAIL = "yourfuturewithestage@gmail.com";
+export const OFFICIAL_SUPPORT_MAILTO = `mailto:${OFFICIAL_SUPPORT_EMAIL}`;
+
+export const MOROCCO_REGIONS = [
+  { code: "MA-01", en: "Tanger-Tétouan-Al Hoceïma", fr: "Tanger-Tétouan-Al Hoceïma", ar: "طنجة-تطوان-الحسيمة" },
+  { code: "MA-02", en: "L'Oriental", fr: "L'Oriental", ar: "الشرق" },
+  { code: "MA-03", en: "Fès-Meknès", fr: "Fès-Meknès", ar: "فاس-مكناس" },
+  { code: "MA-04", en: "Rabat-Salé-Kénitra", fr: "Rabat-Salé-Kénitra", ar: "الرباط-سلا-القنيطرة" },
+  { code: "MA-05", en: "Béni Mellal-Khénifra", fr: "Béni Mellal-Khénifra", ar: "بني ملال-خنيفرة" },
+  { code: "MA-06", en: "Casablanca-Settat", fr: "Casablanca-Settat", ar: "الدار البيضاء-سطات" },
+  { code: "MA-07", en: "Marrakech-Safi", fr: "Marrakech-Safi", ar: "مراكش-آسفي" },
+  { code: "MA-08", en: "Drâa-Tafilalet", fr: "Drâa-Tafilalet", ar: "درعة-تافيلالت" },
+  { code: "MA-09", en: "Souss-Massa", fr: "Souss-Massa", ar: "سوس-ماسة" },
+  { code: "MA-10", en: "Guelmim-Oued Noun", fr: "Guelmim-Oued Noun", ar: "كلميم-واد نون" },
+  { code: "MA-11", en: "Laâyoune-Sakia El Hamra", fr: "Laâyoune-Sakia El Hamra", ar: "العيون-الساقية الحمراء" },
+  { code: "MA-12", en: "Dakhla-Oued Ed-Dahab", fr: "Dakhla-Oued Ed-Dahab", ar: "الداخلة-وادي الذهب" },
+];
+
 export const MOROCCO_CITIES = [
   "Casablanca",
   "Rabat",
-  "Tangier",
+  "Salé",
   "Marrakech",
-  "Fes",
+  "Fès",
+  "Tanger",
   "Agadir",
-  "Kenitra",
-  "Tetouan",
   "Oujda",
-  "Meknes",
-  "Benguerir",
+  "Meknès",
+  "Tétouan",
+  "Kénitra",
   "El Jadida",
+  "Safi",
+  "Laâyoune",
+  "Dakhla",
+  "Beni Mellal",
+  "Errachidia",
+  "Benguerir",
   "Mohammedia",
   "Settat",
+  "Khouribga",
+  "Nador",
+  "Ouarzazate",
+  "Guelmim",
+  "Al Hoceïma",
+  "Ifrane",
   "Remote (Morocco)",
+];
+
+export const COMPANY_SECTORS = [
+  { slug: "it-software", en: "IT & Software Development", fr: "IT & Développement Logiciel", ar: "تكنولوجيا المعلومات وتطوير البرمجيات", color: "#6D28D9" },
+  { slug: "digital-transformation", en: "Digital Transformation", fr: "Transformation Digitale", ar: "التحول الرقمي", color: "#4F46E5" },
+  { slug: "telecommunications", en: "Telecommunications", fr: "Télécommunications", ar: "الاتصالات", color: "#0284C7" },
+  { slug: "banking-finance", en: "Banking & Finance", fr: "Banque & Finance", ar: "البنوك والمالية", color: "#059669" },
+  { slug: "engineering", en: "Engineering", fr: "Ingénierie", ar: "الهندسة", color: "#2563EB" },
+  { slug: "automotive-aerospace", en: "Automotive & Aerospace", fr: "Automobile & Aéronautique", ar: "السيارات والطيران", color: "#DC2626" },
+  { slug: "industry-manufacturing", en: "Industry & Manufacturing", fr: "Industrie & Production", ar: "الصناعة والتصنيع", color: "#D97706" },
+  { slug: "energy-renewable", en: "Energy & Renewable Energy", fr: "Énergie & Énergies Renouvelables", ar: "الطاقة والطاقات المتجددة", color: "#16A34A" },
+  { slug: "consulting", en: "Consulting", fr: "Conseil & Audit", ar: "الاستشارات والتدقيق", color: "#7C3AED" },
+  { slug: "marketing-communication", en: "Marketing & Communication", fr: "Marketing & Communication", ar: "التسويق والتواصل", color: "#DB2777" },
+  { slug: "logistics-transport", en: "Logistics & Transport", fr: "Logistique & Transport", ar: "اللوجستيك والنقل", color: "#0D9488" },
+  { slug: "healthcare", en: "Healthcare", fr: "Santé & Pharmaceutique", ar: "الصحة والصيدلة", color: "#E11D48" },
+  { slug: "other", en: "Other Professional Sectors", fr: "Autres Secteurs Professionnels", ar: "قطاعات مهنية أخرى", color: "#64748B" },
 ];
 
 export const STUDY_FIELDS = [
@@ -90,7 +136,6 @@ export const MOROCCO_UNIVERSITIES = [
 ];
 
 export const SKILL_CATALOG = [
-  // Tech & Data
   "JavaScript",
   "TypeScript",
   "React",
@@ -118,14 +163,12 @@ export const SKILL_CATALOG = [
   "Data Analysis",
   "Power BI",
   "DevOps",
-  // Engineering
   "AutoCAD",
   "MATLAB",
   "SolidWorks",
   "Supply Chain",
   "Lean Six Sigma",
   "PLC / Automation",
-  // Business, Finance & Design
   "Excel",
   "Accounting",
   "Financial Analysis",
@@ -139,6 +182,19 @@ export const SKILL_CATALOG = [
   "UI/UX Design",
   "Communication",
   "Teamwork",
+];
+
+export const SOFT_SKILLS_CATALOG = [
+  "Communication",
+  "Teamwork",
+  "Problem Solving",
+  "Project Management",
+  "Agile",
+  "Leadership",
+  "Adaptability",
+  "Time Management",
+  "Critical Thinking",
+  "Presentation",
 ];
 
 export const LANGUAGE_OPTIONS = [
@@ -180,13 +236,20 @@ export const APPLICATION_STATUS_META = {
   },
 };
 
-export const SUPPORT_WHATSAPP_RAW = "0775235444";
-export const SUPPORT_WHATSAPP_INTL = "212775235444";
-export const SUPPORT_WHATSAPP_URL = `https://wa.me/${SUPPORT_WHATSAPP_INTL}?text=${encodeURIComponent(
-  "Hello E-Stage Support, I need assistance with my account or internship application."
-)}`;
-export const SUPPORT_AGENT_NAME = "Salma Bennani";
-export const SUPPORT_WELCOME_MESSAGE = `Hello! Welcome to E-Stage Support. My name is ${SUPPORT_AGENT_NAME}. How can I help you today?\n\nYou can also contact our support team through WhatsApp.`;
+export const ATS_TRACKING_STATUSES = [
+  { key: "interested", label: "Interested", color: "neutral" },
+  { key: "contacted", label: "Contacted", color: "blue" },
+  { key: "application_sent", label: "Application Sent", color: "violet" },
+  { key: "interview", label: "Interview", color: "amber" },
+  { key: "accepted", label: "Accepted", color: "emerald" },
+  { key: "rejected", label: "Rejected", color: "rose" },
+];
+
+export const VERIFICATION_STATUS_META = {
+  verified: { label: "Verified", variant: "emerald" },
+  pending_verification: { label: "Pending Verification", variant: "amber" },
+  unverified: { label: "Unverified", variant: "neutral" },
+};
 
 export const CV_GOOD_SECTIONS = [
   {

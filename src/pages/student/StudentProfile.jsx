@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
+  COMPANY_SECTORS,
   EDUCATION_LEVELS,
   GRADUATION_YEARS,
   INTERNSHIP_TYPES,
@@ -23,6 +24,7 @@ import {
   MOROCCO_CITIES,
   MOROCCO_UNIVERSITIES,
   SKILL_CATALOG,
+  SOFT_SKILLS_CATALOG,
   STUDY_FIELDS,
 } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
@@ -52,6 +54,8 @@ export default function StudentProfile() {
   const [professional, setProfessional] = useState({
     bio: "",
     skills: [],
+    soft_skills: [],
+    career_interests: [],
     preferred_cities: ["Casablanca"],
     languages: [{ name: "Arabic", level: "Native" }],
     experiences: [],
@@ -85,6 +89,8 @@ export default function StudentProfile() {
       setProfessional({
         bio: studentProfile.bio || "",
         skills: studentProfile.skills || [],
+        soft_skills: studentProfile.soft_skills || [],
+        career_interests: studentProfile.career_interests || [],
         preferred_cities: studentProfile.preferred_cities || [
           studentProfile.city || "Casablanca",
         ],
@@ -206,6 +212,8 @@ export default function StudentProfile() {
           graduation_year: Number(academic.graduation_year),
           internship_type: academic.internship_type,
           skills: professional.skills,
+          soft_skills: professional.soft_skills,
+          career_interests: professional.career_interests,
           languages: professional.languages,
           experiences: professional.experiences,
           projects: professional.projects,
@@ -563,6 +571,72 @@ export default function StudentProfile() {
                 );
               }
             )}
+          </div>
+        </div>
+
+        {/* Soft Skills */}
+        <div>
+          <label className="mb-2 block text-xs font-semibold">
+            Soft Skills ({professional.soft_skills.length} selected)
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {SOFT_SKILLS_CATALOG.map((skill) => {
+              const active = professional.soft_skills.includes(skill);
+              return (
+                <button
+                  key={skill}
+                  type="button"
+                  onClick={() =>
+                    setProfessional((prev) => ({
+                      ...prev,
+                      soft_skills: active
+                        ? prev.soft_skills.filter((s) => s !== skill)
+                        : [...prev.soft_skills, skill],
+                    }))
+                  }
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                    active
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-lavender-200 bg-white text-slate-600 hover:border-emerald-300 dark:border-navy-700 dark:bg-navy-850 dark:text-slate-300"
+                  }`}
+                >
+                  {skill}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Career Interests */}
+        <div>
+          <label className="mb-2 block text-xs font-semibold">
+            Career Interests ({professional.career_interests.length} selected)
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {COMPANY_SECTORS.map((sec) => {
+              const active = professional.career_interests.includes(sec.en);
+              return (
+                <button
+                  key={sec.slug}
+                  type="button"
+                  onClick={() =>
+                    setProfessional((prev) => ({
+                      ...prev,
+                      career_interests: active
+                        ? prev.career_interests.filter((x) => x !== sec.en)
+                        : [...prev.career_interests, sec.en],
+                    }))
+                  }
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                    active
+                      ? "border-violet-600 bg-violet-600 text-white"
+                      : "border-lavender-200 bg-white text-slate-600 hover:border-violet-300 dark:border-navy-700 dark:bg-navy-850 dark:text-slate-300"
+                  }`}
+                >
+                  {sec.en}
+                </button>
+              );
+            })}
           </div>
         </div>
 

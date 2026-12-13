@@ -4,8 +4,10 @@ import {
   ArrowRight,
   Building2,
   Clock,
+  Crown,
   FileText,
   ShieldCheck,
+  Ticket,
   Users,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -17,7 +19,8 @@ export default function AdminDashboard() {
     students: 0,
     companies: 0,
     applications: 0,
-    pending: 0,
+    openTickets: 0,
+    pendingSubs: 0,
   });
   const [unverifiedCompanies, setUnverifiedCompanies] = useState([]);
   const [recentApps, setRecentApps] = useState([]);
@@ -34,7 +37,8 @@ export default function AdminDashboard() {
         { count: studentCount },
         { count: companyCount },
         { count: appCount },
-        { count: pendingCount },
+        { count: openTicketCount },
+        { count: pendingSubCount },
         { data: unverified },
         { data: apps },
       ] = await Promise.all([
@@ -49,7 +53,11 @@ export default function AdminDashboard() {
           .from("applications")
           .select("*", { count: "exact", head: true }),
         supabase
-          .from("applications")
+          .from("support_tickets")
+          .select("*", { count: "exact", head: true })
+          .in("status", ["open", "in_progress"]),
+        supabase
+          .from("subscriptions")
           .select("*", { count: "exact", head: true })
           .eq("status", "pending"),
         supabase
@@ -69,7 +77,8 @@ export default function AdminDashboard() {
         students: studentCount || 0,
         companies: companyCount || 0,
         applications: appCount || 0,
-        pending: pendingCount || 0,
+        openTickets: openTicketCount || 0,
+        pendingSubs: pendingSubCount || 0,
       });
       setUnverifiedCompanies(unverified || []);
       setRecentApps(apps || []);
@@ -89,39 +98,51 @@ export default function AdminDashboard() {
             Administrator Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Platform oversight for students, Moroccan companies, verification, offers, and applications.
+            Platform oversight for students, Moroccan companies, verification, tickets, subscriptions, and applications.
           </p>
         </div>
-        <Link to="/admin/companies" className="estage-btn-primary">
-          <ShieldCheck className="h-4 w-4" />
-          <span>Company Verification Queue</span>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/tickets" className="estage-btn-secondary">
+            <Ticket className="h-4 w-4" />
+            <span>Support Tickets</span>
+          </Link>
+          <Link to="/admin/companies" className="estage-btn-primary">
+            <ShieldCheck className="h-4 w-4" />
+            <span>Verification & Directory</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           icon={Users}
-          label="Total Students"
+          label="Students"
           value={loading ? "—" : stats.students}
           accent="violet"
         />
         <StatCard
           icon={Building2}
-          label="Total Companies"
+          label="Companies"
           value={loading ? "—" : stats.companies}
           accent="blue"
         />
         <StatCard
           icon={FileText}
-          label="Total Applications"
+          label="Applications"
           value={loading ? "—" : stats.applications}
           accent="emerald"
         />
         <StatCard
-          icon={Clock}
-          label="Pending Applications"
-          value={loading ? "—" : stats.pending}
+          icon={Ticket}
+          label="Open Tickets"
+          value={loading ? "—" : stats.openTickets}
           accent="amber"
+        />
+        <StatCard
+          icon={Crown}
+          label="Pending Premium"
+          value={loading ? "—" : stats.pendingSubs}
+          accent="violet"
         />
       </div>
 
@@ -157,8 +178,8 @@ export default function AdminDashboard() {
                       {c.industry} · {c.city}
                     </p>
                   </div>
-                  <Badge variant={c.is_reference_sample ? "neutral" : "amber"}>
-                    {c.is_reference_sample ? "Reference Sample" : "Pending Review"}
+                  <Badge variant={c.verification_status === "pending_verification" ? "amber" : "neutral"}>
+                    {c.verification_status || "unverified"}
                   </Badge>
                 </div>
               ))}
@@ -195,11 +216,11 @@ export default function AdminDashboard() {
                   >
                     <div>
                       <p className="font-bold text-navy-950 dark:text-white">
-                        {a.applicant_name} → {a.company?.name}
+                        {a.applicant_name || "External"} → {a.company?.name || a.external_company_name}
                       </p>
                       <p className="text-slate-500">
                         {new Date(a.created_at).toLocaleDateString()} ·{" "}
-                        {a.application_type}
+                        {a.tracking_status || a.application_type}
                       </p>
                     </div>
                     <Badge variant={meta.color}>{meta.label}</Badge>

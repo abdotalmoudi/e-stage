@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
+import { useLanguage } from "../../context/LanguageContext";
+import { OFFICIAL_SUPPORT_EMAIL, OFFICIAL_SUPPORT_MAILTO } from "../../data/constants";
 import { isGoogleAuthEnabled, isSupabaseConfigured } from "../../lib/supabase";
 import { BrandLogo } from "../../components/ui/BrandLogo";
 import { AuthIllustration } from "../../components/ui/AuthIllustration";
@@ -40,6 +42,7 @@ export default function AuthPage() {
     resendVerification,
   } = useAuth();
   const { dark, toggleTheme } = useTheme();
+  const { lang, setLang } = useLanguage();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState("login"); // login | register | forgot | verify
@@ -281,7 +284,27 @@ export default function AuthPage() {
           <div className="lg:hidden">
             <BrandLogo size="sm" />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
+            <div className="flex items-center rounded-xl border border-lavender-200 bg-white p-0.5 text-[11px] font-bold dark:border-navy-700 dark:bg-navy-850">
+              {[
+                { code: "fr", label: "FR" },
+                { code: "ar", label: "AR" },
+                { code: "en", label: "EN" },
+              ].map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  className={`rounded-lg px-2 py-1 transition ${
+                    lang === item.code
+                      ? "bg-violet-600 text-white"
+                      : "text-slate-500 dark:text-slate-300"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={toggleTheme}
@@ -862,7 +885,10 @@ export default function AuthPage() {
         </div>
 
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-          Protected platform · Unauthenticated visitors cannot access dashboards.
+          Protected platform · Support:{" "}
+          <a href={OFFICIAL_SUPPORT_MAILTO} className="font-semibold text-violet-600 underline dark:text-violet-300">
+            {OFFICIAL_SUPPORT_EMAIL}
+          </a>
         </p>
       </div>
 

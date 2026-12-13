@@ -28,7 +28,6 @@ import {
 import SubscriptionModal from "../../components/premium/SubscriptionModal";
 import PremiumApplyDetailsModal from "../../components/premium/PremiumApplyDetailsModal";
 import PremiumApplyWizardModal from "../../components/premium/PremiumApplyWizardModal";
-import Support24x7Drawer from "../../components/premium/Support24x7Drawer";
 
 export default function CompanyDetailPage() {
   const { id } = useParams();
@@ -44,7 +43,6 @@ export default function CompanyDetailPage() {
   const [showSub, setShowSub] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
-  const [showSupport, setShowSupport] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -359,7 +357,10 @@ export default function CompanyDetailPage() {
         open={showDetails}
         company={company}
         onClose={() => setShowDetails(false)}
-        onSupport={() => setShowSupport(true)}
+        onSupport={() => {
+          setShowDetails(false);
+          navigate("/support");
+        }}
         onStartWizard={() => setShowWizard(true)}
       />
       <PremiumApplyWizardModal
@@ -372,10 +373,6 @@ export default function CompanyDetailPage() {
           setShowWizard(false);
           navigate("/student/applications");
         }}
-      />
-      <Support24x7Drawer
-        open={showSupport}
-        onClose={() => setShowSupport(false)}
       />
     </div>
   );

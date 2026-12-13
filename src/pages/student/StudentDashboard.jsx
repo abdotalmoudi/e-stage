@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Award,
   Bell,
   Bookmark,
   Briefcase,
@@ -10,8 +11,12 @@ import {
   ExternalLink,
   FileCheck2,
   FileWarning,
+  Globe2,
+  Map as MapIcon,
   MapPin,
+  Mic,
   Sparkles,
+  Target,
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -130,6 +135,35 @@ export default function StudentDashboard() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Career Intelligence Quick Suite */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {[
+          { to: "/student/career-passport", icon: Award, label: "Career Passport", desc: "Readiness & breakdown" },
+          { to: "/student/skill-gap", icon: Target, label: "Skill Gap Analyzer", desc: "Missing skills & courses" },
+          { to: "/student/interview-simulator", icon: Mic, label: "Interview Simulator", desc: "Technical & HR practice" },
+          { to: "/directory", icon: Globe2, label: "Morocco Directory", desc: "All 12 regions" },
+          { to: "/map", icon: MapIcon, label: "Companies Map", desc: "Verified GPS locations" },
+        ].map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className="estage-card-hover flex items-center gap-3 p-4"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+              <item.icon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-display text-xs font-bold text-navy-950 dark:text-white">
+                {item.label}
+              </p>
+              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                {item.desc}
+              </p>
+            </div>
+          </Link>
+        ))}
       </div>
 
       {/* KPI Row */}

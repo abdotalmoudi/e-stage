@@ -2,32 +2,43 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Award,
   BarChart3,
   Bell,
+  Bot,
   Briefcase,
   Building2,
   CheckCheck,
   Crown,
   FileCheck2,
   FileText,
+  Globe2,
   HelpCircle,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
+  Map as MapIcon,
   Menu,
+  Mic,
   Moon,
   Send,
   ShieldCheck,
   Sparkles,
   Sun,
+  Target,
+  Ticket,
   UserCircle,
   Users,
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSubscription } from "../../context/SubscriptionContext";
+import { OFFICIAL_SUPPORT_EMAIL, OFFICIAL_SUPPORT_MAILTO } from "../../data/constants";
 import { BrandLogo } from "../ui/BrandLogo";
-import { WhatsAppButton } from "../ui/WhatsAppButton";
+import { AISupportLauncher } from "../support/AISupportLauncher";
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -37,6 +48,7 @@ import {
 export function DashboardLayout({ children }) {
   const { profile, user, role, signOut } = useAuth();
   const { dark, toggleTheme } = useTheme();
+  const { lang, setLang, isRtl, t } = useLanguage();
   const { isPremium } = useSubscription();
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,35 +74,46 @@ export function DashboardLayout({ children }) {
   const navItems = useMemo(() => {
     if (role === "company") {
       return [
-        { to: "/company/dashboard", label: "Overview", icon: LayoutDashboard },
-        { to: "/company/offers", label: "Internship Offers", icon: Briefcase },
-        { to: "/company/applications", label: "Applications", icon: FileText },
-        { to: "/company/profile", label: "Company Profile", icon: Building2 },
-        { to: "/support", label: "Support & WhatsApp", icon: HelpCircle },
+        { to: "/company/dashboard", label: t("nav.overview"), icon: LayoutDashboard },
+        { to: "/company/offers", label: t("nav.offers"), icon: Briefcase },
+        { to: "/company/applications", label: t("nav.companyApps"), icon: FileText },
+        { to: "/company/profile", label: t("nav.companyProfile"), icon: Building2 },
+        { to: "/directory", label: t("nav.directory"), icon: Globe2 },
+        { to: "/map", label: t("nav.companiesMap"), icon: MapIcon },
+        { to: "/support", label: t("nav.support"), icon: HelpCircle },
       ];
     }
 
     if (role === "admin") {
       return [
-        { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
-        { to: "/admin/companies", label: "Verify Companies", icon: ShieldCheck },
-        { to: "/admin/users", label: "Users", icon: Users },
-        { to: "/admin/offers", label: "Internship Offers", icon: Briefcase },
-        { to: "/admin/reports", label: "Reports & Stats", icon: BarChart3 },
-        { to: "/support", label: "Support & WhatsApp", icon: HelpCircle },
+        { to: "/admin/dashboard", label: t("nav.overview"), icon: LayoutDashboard },
+        { to: "/admin/companies", label: t("nav.verifyCompanies"), icon: ShieldCheck },
+        { to: "/admin/users", label: t("nav.users"), icon: Users },
+        { to: "/admin/tickets", label: t("nav.tickets"), icon: Ticket },
+        { to: "/admin/taxonomies", label: t("nav.taxonomies"), icon: Layers },
+        { to: "/admin/offers", label: t("nav.offers"), icon: Briefcase },
+        { to: "/directory", label: t("nav.directory"), icon: Globe2 },
+        { to: "/map", label: t("nav.companiesMap"), icon: MapIcon },
+        { to: "/admin/reports", label: t("nav.reports"), icon: BarChart3 },
+        { to: "/support", label: t("nav.support"), icon: HelpCircle },
       ];
     }
 
     return [
-      { to: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/student/matches", label: "Smart Matches", icon: Sparkles },
-      { to: "/student/cv-scanner", label: "CV Scanner", icon: FileCheck2 },
-      { to: "/student/apply", label: "Apply Now", icon: Send },
-      { to: "/student/applications", label: "My Applications", icon: FileText },
-      { to: "/student/profile", label: "My Profile", icon: UserCircle },
-      { to: "/support", label: "Support & WhatsApp", icon: HelpCircle },
+      { to: "/student/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
+      { to: "/student/career-passport", label: t("nav.careerPassport"), icon: Award },
+      { to: "/student/skill-gap", label: t("nav.skillGap"), icon: Target },
+      { to: "/student/interview-simulator", label: t("nav.interviewSim"), icon: Mic },
+      { to: "/directory", label: t("nav.directory"), icon: Globe2 },
+      { to: "/map", label: t("nav.companiesMap"), icon: MapIcon },
+      { to: "/student/matches", label: t("nav.matches"), icon: Sparkles },
+      { to: "/student/cv-scanner", label: t("nav.cvScanner"), icon: FileCheck2 },
+      { to: "/student/apply", label: t("nav.applyNow"), icon: Send },
+      { to: "/student/applications", label: t("nav.applications"), icon: FileText },
+      { to: "/student/profile", label: t("nav.profile"), icon: UserCircle },
+      { to: "/support", label: t("nav.support"), icon: Bot },
     ];
-  }, [role]);
+  }, [role, t]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -118,7 +141,7 @@ export function DashboardLayout({ children }) {
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col justify-between p-4">
-      <div>
+      <div className="overflow-y-auto">
         <div className="flex items-center justify-between px-2 py-2">
           <Link to={navItems[0]?.to || "/"} className="focus:outline-none">
             <BrandLogo size="sm" />
@@ -133,13 +156,13 @@ export function DashboardLayout({ children }) {
           </button>
         </div>
 
-        <div className="mt-6 px-2">
+        <div className="mt-5 px-2">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {role === "company"
-              ? "Recruiter Workspace"
+              ? t("nav.companyWorkspace")
               : role === "admin"
-              ? "Platform Administration"
-              : "Student Workspace"}
+              ? t("nav.adminWorkspace")
+              : t("nav.studentWorkspace")}
           </p>
         </div>
 
@@ -149,24 +172,24 @@ export function DashboardLayout({ children }) {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                `group flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                   isActive
-                    ? "bg-violet-600 text-white shadow-glow"
+                    ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-glow"
                     : "text-slate-600 hover:bg-lavender-100 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-violet-300"
                 }`
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
+              <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-lavender-200/80 pt-4 dark:border-navy-700/80">
+      <div className="mt-4 space-y-3 border-t border-lavender-200/80 pt-3 dark:border-navy-700/80">
         {role === "student" && (
           <div
-            className={`rounded-2xl p-3.5 text-xs ${
+            className={`rounded-2xl p-3 text-xs ${
               isPremium
                 ? "border border-violet-300/70 bg-gradient-to-br from-violet-600/10 to-blue-500/10 dark:border-violet-600/40"
                 : "bg-lavender-100/80 dark:bg-navy-850"
@@ -174,12 +197,10 @@ export function DashboardLayout({ children }) {
           >
             <div className="flex items-center gap-2 font-semibold text-violet-700 dark:text-violet-300">
               <Crown className="h-4 w-4" />
-              <span>{isPremium ? "Premium Active" : "Standard Plan"}</span>
+              <span>{isPremium ? t("nav.premiumActive") : t("nav.standardPlan")}</span>
             </div>
-            <p className="mt-1 text-slate-500 dark:text-slate-400">
-              {isPremium
-                ? "Priority review & verified contact access unlocked."
-                : "Apply free or upgrade inside any application."}
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {isPremium ? t("nav.premiumHint") : t("nav.standardHint")}
             </p>
           </div>
         )}
@@ -198,7 +219,7 @@ export function DashboardLayout({ children }) {
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-navy-950 dark:text-white">
-              {profile?.full_name || "E-Stage User"}
+              {profile?.full_name || "E-STAGE User"}
             </p>
             <p className="truncate text-[11px] capitalize text-slate-500 dark:text-slate-400">
               {role}
@@ -207,8 +228,8 @@ export function DashboardLayout({ children }) {
           <button
             type="button"
             onClick={handleSignOut}
-            title="Sign out"
-            aria-label="Sign out"
+            title={t("nav.signOut")}
+            aria-label={t("nav.signOut")}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600 dark:hover:bg-navy-800 dark:hover:text-rose-400"
           >
             <LogOut className="h-4 w-4" />
@@ -222,7 +243,7 @@ export function DashboardLayout({ children }) {
     <div className="min-h-screen bg-lavender-50 text-navy-950 dark:bg-navy-950 dark:text-lavender-50">
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-lavender-200/80 bg-white/90 backdrop-blur-md lg:block dark:border-navy-800 dark:bg-navy-900/90">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-lavender-200/80 bg-white/90 backdrop-blur-md lg:block dark:border-navy-800 dark:bg-navy-900/90">
           <SidebarContent />
         </aside>
 
@@ -237,9 +258,9 @@ export function DashboardLayout({ children }) {
               className="fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm lg:hidden"
             >
               <motion.aside
-                initial={{ x: -280 }}
+                initial={{ x: isRtl ? 280 : -280 }}
                 animate={{ x: 0 }}
-                exit={{ x: -280 }}
+                exit={{ x: isRtl ? 280 : -280 }}
                 transition={{ type: "spring", stiffness: 320, damping: 32 }}
                 onClick={(e) => e.stopPropagation()}
                 className="h-full w-72 bg-white shadow-2xl dark:bg-navy-900"
@@ -266,7 +287,7 @@ export function DashboardLayout({ children }) {
                 </button>
                 <div className="hidden sm:block">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Welcome back,{" "}
+                    {t("nav.welcomeBack")}{" "}
                     <span className="font-semibold text-navy-950 dark:text-white">
                       {profile?.full_name || user?.email}
                     </span>
@@ -274,7 +295,33 @@ export function DashboardLayout({ children }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
+                {/* Language Switcher (FR / AR / EN) */}
+                <div
+                  role="group"
+                  aria-label={t("common.language")}
+                  className="flex items-center rounded-xl border border-lavender-200 bg-white p-0.5 text-[11px] font-bold dark:border-navy-700 dark:bg-navy-850"
+                >
+                  {[
+                    { code: "fr", label: "FR" },
+                    { code: "ar", label: "AR" },
+                    { code: "en", label: "EN" },
+                  ].map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => setLang(item.code)}
+                      className={`rounded-lg px-2 py-1 transition ${
+                        lang === item.code
+                          ? "bg-violet-600 text-white"
+                          : "text-slate-500 hover:text-navy-950 dark:text-slate-300"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   onClick={toggleTheme}
@@ -289,12 +336,12 @@ export function DashboardLayout({ children }) {
                   <button
                     type="button"
                     onClick={() => setNotifOpen((o) => !o)}
-                    aria-label="Notifications"
+                    aria-label={t("nav.notifications")}
                     className="relative rounded-xl border border-lavender-200 bg-white p-2 text-slate-600 transition hover:bg-lavender-100 dark:border-navy-700 dark:bg-navy-850 dark:text-lavender-200 dark:hover:bg-navy-800"
                   >
                     <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">
+                      <span className="absolute -end-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">
                         {unreadCount}
                       </span>
                     )}
@@ -306,11 +353,11 @@ export function DashboardLayout({ children }) {
                         initial={{ opacity: 0, y: 8, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                        className="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-lavender-200 bg-white shadow-2xl dark:border-navy-700 dark:bg-navy-900"
+                        className="absolute end-0 mt-2 w-80 overflow-hidden rounded-2xl border border-lavender-200 bg-white shadow-2xl dark:border-navy-700 dark:bg-navy-900"
                       >
                         <div className="flex items-center justify-between border-b border-lavender-200 px-4 py-3 dark:border-navy-800">
                           <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Notifications
+                            {t("nav.notifications")}
                           </span>
                           {unreadCount > 0 && (
                             <button
@@ -319,14 +366,14 @@ export function DashboardLayout({ children }) {
                               className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-300"
                             >
                               <CheckCheck className="h-3.5 w-3.5" />
-                              Mark all read
+                              {t("nav.markAllRead")}
                             </button>
                           )}
                         </div>
                         <div className="max-h-80 divide-y divide-lavender-100 overflow-y-auto dark:divide-navy-800">
                           {notifications.length === 0 ? (
                             <p className="p-5 text-center text-xs text-slate-500 dark:text-slate-400">
-                              No notifications yet.
+                              {t("nav.noNotifications")}
                             </p>
                           ) : (
                             notifications.map((n) => (
@@ -334,7 +381,7 @@ export function DashboardLayout({ children }) {
                                 key={n.id}
                                 type="button"
                                 onClick={() => handleNotifClick(n)}
-                                className={`block w-full px-4 py-3 text-left transition hover:bg-lavender-50 dark:hover:bg-navy-850 ${
+                                className={`block w-full px-4 py-3 text-start transition hover:bg-lavender-50 dark:hover:bg-navy-850 ${
                                   !n.is_read
                                     ? "bg-violet-50/70 dark:bg-violet-950/25"
                                     : ""
@@ -366,7 +413,7 @@ export function DashboardLayout({ children }) {
                   className="estage-btn-secondary !px-3 !py-1.5 text-xs"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Sign Out</span>
+                  <span className="hidden sm:inline">{t("nav.signOut")}</span>
                 </button>
               </div>
             </div>
@@ -385,12 +432,19 @@ export function DashboardLayout({ children }) {
           </main>
 
           <footer className="border-t border-lavender-200/80 px-6 py-4 text-center text-xs text-slate-500 dark:border-navy-800 dark:text-slate-400">
-            © 2026 E-Stage Morocco · Directed by Abdessamad Talmoudi · Team: Achraf Khayar, Yassine, Walid
+            <span>© 2026 E-STAGE Morocco · Official Platform Support: </span>
+            <a
+              href={OFFICIAL_SUPPORT_MAILTO}
+              className="inline-flex items-center gap-1 font-semibold text-violet-600 hover:underline dark:text-violet-300"
+            >
+              <Mail className="h-3 w-3" />
+              {OFFICIAL_SUPPORT_EMAIL}
+            </a>
           </footer>
         </div>
       </div>
 
-      <WhatsAppButton />
+      <AISupportLauncher />
     </div>
   );
 }

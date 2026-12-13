@@ -36,7 +36,6 @@ import {
 import SubscriptionModal from "../../components/premium/SubscriptionModal";
 import PremiumApplyDetailsModal from "../../components/premium/PremiumApplyDetailsModal";
 import PremiumApplyWizardModal from "../../components/premium/PremiumApplyWizardModal";
-import Support24x7Drawer from "../../components/premium/Support24x7Drawer";
 
 export default function MatchesPage() {
   const { user, studentProfile, latestCv } = useAuth();
@@ -65,7 +64,6 @@ export default function MatchesPage() {
   const [showSub, setShowSub] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
-  const [showSupport, setShowSupport] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -536,7 +534,10 @@ export default function MatchesPage() {
         open={showDetails}
         company={selectedCompany}
         onClose={() => setShowDetails(false)}
-        onSupport={() => setShowSupport(true)}
+        onSupport={() => {
+          setShowDetails(false);
+          navigate("/support");
+        }}
         onStartWizard={() => setShowWizard(true)}
       />
 
@@ -549,11 +550,6 @@ export default function MatchesPage() {
           setShowWizard(false);
           navigate("/student/applications");
         }}
-      />
-
-      <Support24x7Drawer
-        open={showSupport}
-        onClose={() => setShowSupport(false)}
       />
     </div>
   );
