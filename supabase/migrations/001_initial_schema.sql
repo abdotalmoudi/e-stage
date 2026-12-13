@@ -375,6 +375,11 @@ create policy "Admins can view all profiles"
   on public.profiles for select
   using (public.current_user_role() = 'admin');
 
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check (auth.uid() = id and role in ('student', 'company'));
+
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update

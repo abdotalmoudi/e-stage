@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Crown, Search, XCircle } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { PREMIUM_PLANS } from "../../context/SubscriptionContext";
 import { supabase } from "../../lib/supabase";
 import { Badge } from "../../components/ui/Primitives";
 
 export default function AdminUsersPage() {
   const { user: currentUser } = useAuth();
+  const { t } = useLanguage();
   const [users, setUsers] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [query, setQuery] = useState("");
@@ -92,10 +94,10 @@ export default function AdminUsersPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            User & Subscription Management
+            {t("admin.usersTitle")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Manage registered student, company, and administrator accounts, plus Premium subscription activations.
+            {t("admin.usersSubtitle")}
           </p>
         </div>
 

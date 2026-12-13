@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSubscription } from "../../context/SubscriptionContext";
 import { INTERNSHIP_TYPES } from "../../data/constants";
 import { fetchActiveOffers, fetchCompanyById } from "../../services/dataService";
@@ -33,6 +34,7 @@ export default function CompanyDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { studentProfile, latestCv } = useAuth();
+  const { t } = useLanguage();
   const { isPremium } = useSubscription();
 
   const [loading, setLoading] = useState(true);
@@ -112,7 +114,7 @@ export default function CompanyDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-violet-600 dark:text-slate-400"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Smart Matches
+        {t("common.back")}
       </Link>
 
       {/* Company Header Card */}
@@ -128,12 +130,12 @@ export default function CompanyDetailPage() {
                 {company.is_verified ? (
                   <Badge variant="emerald">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Verified Partner
+                    {t("common.verified")}
                   </Badge>
                 ) : (
                   <Badge variant="neutral">
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Reference Directory Profile (Unverified)
+                    {t("common.unverified")}
                   </Badge>
                 )}
               </div>
@@ -201,7 +203,7 @@ export default function CompanyDetailPage() {
             className="estage-btn-secondary"
           >
             <Send className="h-4 w-4" />
-            <span>Submit Standard Application</span>
+            <span>{t("matches.standardApply")}</span>
           </button>
           <button
             type="button"
@@ -211,8 +213,8 @@ export default function CompanyDetailPage() {
             <Crown className="h-4 w-4" />
             <span>
               {isPremium
-                ? "Open Premium Apply"
-                : "Unlock & Submit Premium Application"}
+                ? t("apply.openPremium")
+                : t("apply.unlockPremium")}
             </span>
           </button>
         </div>

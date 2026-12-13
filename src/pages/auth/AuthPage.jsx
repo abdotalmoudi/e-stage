@@ -42,7 +42,7 @@ export default function AuthPage() {
     resendVerification,
   } = useAuth();
   const { dark, toggleTheme } = useTheme();
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState("login"); // login | register | forgot | verify
@@ -248,7 +248,7 @@ export default function AuthPage() {
           <BrandLogo size="md" showTagline light />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-lavender-100 backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" />
-            Morocco Internship Platform
+            {t("auth.badge")}
           </span>
         </div>
 
@@ -258,12 +258,10 @@ export default function AuthPage() {
             animate={{ opacity: 1, y: 0 }}
             className="font-display text-3xl font-extrabold leading-tight xl:text-4xl"
           >
-            Connect your academic talent with Morocco&apos;s top employers.
+            {t("auth.heroTitle")}
           </motion.h1>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-lavender-100/90 xl:text-base">
-            Upload your PDF CV for real structural analysis, compute transparent
-            skill-based company matches, and track PFE, technical, and summer
-            internship applications in one workspace.
+            {t("auth.heroDesc")}
           </p>
 
           <div className="mt-8">
@@ -272,8 +270,8 @@ export default function AuthPage() {
         </div>
 
         <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-5 text-xs text-lavender-200/80">
-          <span>PFE · Technical · Summer · Observation</span>
-          <span>Directed by Abdessamad Talmoudi</span>
+          <span>{t("auth.heroFooterLeft")}</span>
+          <span>{t("auth.heroFooterRight")}</span>
         </div>
       </div>
 
@@ -314,12 +312,12 @@ export default function AuthPage() {
               {dark ? (
                 <>
                   <Sun className="h-4 w-4" />
-                  <span>Light</span>
+                  <span>{t("common.lightMode")}</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-4 w-4" />
-                  <span>Dark</span>
+                  <span>{t("common.darkMode")}</span>
                 </>
               )}
             </button>
@@ -347,8 +345,8 @@ export default function AuthPage() {
             {(mode === "login" || mode === "register") && (
               <div className="grid grid-cols-2 rounded-xl bg-lavender-100 p-1 dark:bg-navy-850">
                 {[
-                  { id: "login", label: "Sign In" },
-                  { id: "register", label: "Create Account" },
+                  { id: "login", label: t("auth.signIn") },
+                  { id: "register", label: t("auth.createAccount") },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -401,19 +399,19 @@ export default function AuthPage() {
               <form onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div>
                   <h2 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-                    Welcome back
+                    {t("auth.welcomeTitle")}
                   </h2>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Sign in to access your personalized E-Stage dashboard.
+                    {t("auth.welcomeSubtitle")}
                   </p>
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Email Address
+                    {t("auth.emailLabel")}
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <Mail className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                     <input
                       type="email"
                       required
@@ -423,17 +421,17 @@ export default function AuthPage() {
                       onChange={(e) =>
                         setLoginForm({ ...loginForm, email: e.target.value })
                       }
-                      className="estage-input pl-10"
+                      className="estage-input ps-10"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Password
+                    {t("auth.passwordLabel")}
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <Lock className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                     <input
                       type={showPassword ? "text" : "password"}
                       required
@@ -443,13 +441,13 @@ export default function AuthPage() {
                       onChange={(e) =>
                         setLoginForm({ ...loginForm, password: e.target.value })
                       }
-                      className="estage-input pl-10 pr-10"
+                      className="estage-input pe-10 ps-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
+                      className="absolute end-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -473,7 +471,7 @@ export default function AuthPage() {
                       }
                       className="h-4 w-4 rounded border-lavender-300 accent-violet-600"
                     />
-                    <span>Remember me</span>
+                    <span>{t("auth.rememberMe")}</span>
                   </label>
                   <button
                     type="button"
@@ -484,7 +482,7 @@ export default function AuthPage() {
                     }}
                     className="font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-300"
                   >
-                    Forgot password?
+                    {t("auth.forgotPassword")}
                   </button>
                 </div>
 
@@ -497,7 +495,7 @@ export default function AuthPage() {
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                   ) : (
                     <>
-                      <span>Sign In</span>
+                      <span>{t("auth.signIn")}</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -547,30 +545,30 @@ export default function AuthPage() {
               <form onSubmit={handleRegister} className="mt-6 space-y-4">
                 <div>
                   <h2 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-                    Create your account
+                    {t("auth.createTitle")}
                   </h2>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Join E-Stage as a student or Moroccan recruiter.
+                    {t("auth.createSubtitle")}
                   </p>
                 </div>
 
                 {/* Role selector */}
                 <div>
                   <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Account Type
+                    {t("auth.createAccount")}
                   </span>
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       {
                         id: "student",
-                        label: "Student",
-                        sub: "Seeking internship",
+                        label: t("auth.studentRole"),
+                        sub: "PFE / Stage",
                         icon: GraduationCap,
                       },
                       {
                         id: "company",
-                        label: "Company",
-                        sub: "Recruiter / HR",
+                        label: t("auth.companyRole"),
+                        sub: "RH / Recruiter",
                         icon: Building2,
                       },
                     ].map(({ id, label, sub, icon: Icon }) => {
@@ -614,11 +612,11 @@ export default function AuthPage() {
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     {regForm.accountType === "company"
-                      ? "Company / Recruiter Name"
-                      : "Full Name"}
+                      ? t("auth.companyNameLabel")
+                      : t("auth.fullNameLabel")}
                   </label>
                   <div className="relative">
-                    <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <User className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                     <input
                       type="text"
                       required
@@ -631,7 +629,7 @@ export default function AuthPage() {
                       onChange={(e) =>
                         setRegForm({ ...regForm, fullName: e.target.value })
                       }
-                      className="estage-input pl-10"
+                      className="estage-input ps-10"
                     />
                   </div>
                 </div>
@@ -639,10 +637,10 @@ export default function AuthPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      Email
+                      {t("auth.emailLabel")}
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                      <Mail className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                       <input
                         type="email"
                         required
@@ -651,17 +649,17 @@ export default function AuthPage() {
                         onChange={(e) =>
                           setRegForm({ ...regForm, email: e.target.value })
                         }
-                        className="estage-input pl-10"
+                        className="estage-input ps-10"
                       />
                     </div>
                   </div>
 
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      Phone Number
+                      {t("auth.phoneLabel")}
                     </label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                      <Phone className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                       <input
                         type="tel"
                         required
@@ -670,7 +668,7 @@ export default function AuthPage() {
                         onChange={(e) =>
                           setRegForm({ ...regForm, phone: e.target.value })
                         }
-                        className="estage-input pl-10"
+                        className="estage-input ps-10"
                       />
                     </div>
                   </div>
@@ -678,10 +676,10 @@ export default function AuthPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    Password
+                    {t("auth.passwordLabel")}
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <Lock className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                     <input
                       type={showPassword ? "text" : "password"}
                       required
@@ -690,12 +688,12 @@ export default function AuthPage() {
                       onChange={(e) =>
                         setRegForm({ ...regForm, password: e.target.value })
                       }
-                      className="estage-input pl-10 pr-10"
+                      className="estage-input pe-10 ps-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
+                      className="absolute end-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -724,14 +722,14 @@ export default function AuthPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    Confirm Password
+                    {t("auth.confirmPasswordLabel")}
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                    <Lock className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                     <input
                       type={showConfirm ? "text" : "password"}
                       required
-                      placeholder="Repeat your password"
+                      placeholder="••••••••"
                       value={regForm.confirmPassword}
                       onChange={(e) =>
                         setRegForm({
@@ -739,12 +737,12 @@ export default function AuthPage() {
                           confirmPassword: e.target.value,
                         })
                       }
-                      className="estage-input pl-10 pr-10"
+                      className="estage-input pe-10 ps-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm((s) => !s)}
-                      className="absolute right-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
+                      className="absolute end-3 top-2.5 rounded-lg p-1 text-slate-400 hover:text-violet-600"
                     >
                       {showConfirm ? (
                         <EyeOff className="h-4 w-4" />
@@ -765,15 +763,14 @@ export default function AuthPage() {
                     className="mt-0.5 h-4 w-4 rounded border-lavender-300 accent-violet-600"
                   />
                   <span>
-                    I accept the{" "}
+                    {t("auth.acceptTermsPrefix")}{" "}
                     <button
                       type="button"
                       onClick={() => setShowTermsModal(true)}
                       className="font-semibold text-violet-600 underline hover:text-violet-700 dark:text-violet-300"
                     >
-                      Terms & Conditions
-                    </button>{" "}
-                    and privacy guidelines for student/recruiter data.
+                      {t("auth.termsLink")}
+                    </button>
                   </span>
                 </label>
 
@@ -786,11 +783,14 @@ export default function AuthPage() {
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                   ) : (
                     <>
-                      <span>Create Account</span>
+                      <span>{t("auth.createAccount")}</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
                 </button>
+                <p className="text-center text-[11px] text-slate-400">
+                  {t("auth.adminRestricted")}
+                </p>
               </form>
             )}
 
@@ -802,16 +802,13 @@ export default function AuthPage() {
                 </div>
                 <div>
                   <h2 className="font-display text-xl font-extrabold text-navy-950 dark:text-white">
-                    Reset your password
+                    {t("auth.forgotPassword")}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    We will send a secure password recovery link to your email.
-                  </p>
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    Account Email
+                    {t("auth.emailLabel")}
                   </label>
                   <input
                     type="email"
@@ -828,7 +825,7 @@ export default function AuthPage() {
                   disabled={submitting}
                   className="estage-btn-primary w-full py-3"
                 >
-                  {submitting ? "Sending..." : "Send Reset Link"}
+                  {submitting ? t("common.loading") : t("auth.sendResetLink")}
                 </button>
 
                 <button
@@ -839,7 +836,7 @@ export default function AuthPage() {
                   }}
                   className="estage-btn-ghost w-full text-xs"
                 >
-                  Back to Sign In
+                  {t("auth.backToSignIn")}
                 </button>
               </form>
             )}
@@ -851,14 +848,10 @@ export default function AuthPage() {
                   <ShieldCheck className="h-7 w-7" />
                 </div>
                 <h2 className="font-display text-xl font-extrabold text-navy-950 dark:text-white">
-                  Verify your email address
+                  {t("auth.verifyEmailTitle")}
                 </h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Click the verification link sent to{" "}
-                  <span className="font-semibold text-navy-950 dark:text-white">
-                    {pendingEmail}
-                  </span>{" "}
-                  to activate your account and sign in.
+                  {pendingEmail}
                 </p>
                 <button
                   type="button"
@@ -867,7 +860,7 @@ export default function AuthPage() {
                   className="estage-btn-secondary w-full"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  <span>Resend Verification Email</span>
+                  <span>{t("auth.resendVerification")}</span>
                 </button>
                 <button
                   type="button"
@@ -877,7 +870,7 @@ export default function AuthPage() {
                   }}
                   className="estage-btn-primary w-full"
                 >
-                  Return to Sign In
+                  {t("auth.backToSignIn")}
                 </button>
               </div>
             )}

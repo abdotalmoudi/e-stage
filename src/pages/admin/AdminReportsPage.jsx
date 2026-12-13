@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { useLanguage } from "../../context/LanguageContext";
 import { APPLICATION_STATUS_META } from "../../data/constants";
 
 function BarBreakdown({ title, items }) {
@@ -38,6 +39,7 @@ function BarBreakdown({ title, items }) {
 }
 
 export default function AdminReportsPage() {
+  const { t } = useLanguage();
   const [appsByStatus, setAppsByStatus] = useState([]);
   const [studentsByField, setStudentsByField] = useState([]);
   const [companiesByCity, setCompaniesByCity] = useState([]);
@@ -84,10 +86,10 @@ export default function AdminReportsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-          Reports & Platform Statistics
+          {t("admin.reportsTitle")}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Live breakdown across student study fields, Moroccan partner cities, and application statuses.
+          {t("admin.reportsSubtitle")}
         </p>
       </div>
 

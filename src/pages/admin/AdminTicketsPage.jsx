@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Mail, Send, Ticket } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { OFFICIAL_SUPPORT_EMAIL, OFFICIAL_SUPPORT_MAILTO } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
 import { fetchSupportTickets, fetchTicketMessages } from "../../services/dataService";
@@ -8,6 +9,7 @@ import { Badge } from "../../components/ui/Primitives";
 
 export default function AdminTicketsPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [tickets, setTickets] = useState([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -86,14 +88,13 @@ export default function AdminTicketsPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Support Tickets Management
+            {t("admin.ticketsTitle")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Respond to escalated user tickets and coordinate via{" "}
+            {t("admin.ticketsSubtitle")}{" "}
             <a href={OFFICIAL_SUPPORT_MAILTO} className="font-semibold underline">
               {OFFICIAL_SUPPORT_EMAIL}
             </a>
-            .
           </p>
         </div>
 

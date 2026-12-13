@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Layers, MapPin, Plus } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useLanguage } from "../../context/LanguageContext";
 import { fetchTaxonomies } from "../../services/dataService";
 import { Badge } from "../../components/ui/Primitives";
 
 export default function AdminTaxonomiesPage() {
+  const { t } = useLanguage();
   const [tax, setTax] = useState({ regions: [], cities: [], sectors: [] });
   const [cityForm, setCityForm] = useState({ name: "", regionId: "" });
   const [sectorForm, setSectorForm] = useState({
@@ -55,10 +57,10 @@ export default function AdminTaxonomiesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-          Regions, Cities & Sectors Taxonomies
+          {t("admin.taxonomiesTitle")}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Manage the 12 Moroccan regions, regional cities, and professional sectors.
+          {t("admin.taxonomiesSubtitle")}
         </p>
       </div>
 

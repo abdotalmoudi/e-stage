@@ -21,70 +21,126 @@ export function AuthProvider({ children }) {
       return null;
     }
 
-    let { data: prof, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", authUser.id)
-      .maybeSingle();
-
-    // If trigger didn't run or raced right after OAuth signup, create minimal profile safely
-    if (!prof && !error) {
-      const metaRole =
-        authUser.user_metadata?.role === "company" ? "company" : "student";
-      const fallbackName =
-        authUser.user_metadata?.full_name ||
-        authUser.user_metadata?.name ||
-        authUser.email?.split("@")[0] ||
-        "User";
-
-      const { data: inserted } = await supabase
+    let prof = null;
+    try {
+      const { data, error } = await supabase
         .from("profiles")
-        .upsert({
+        .select("*")
+        .eq("id", authUser.id)
+        .maybeSingle();
+
+      prof = data || null;
+
+      // If trigger didn't run or tables were reset for an existing auth user, recreate minimal profile safely
+      if (!prof && !error) {
+        const metaRole =
+          authUser.user_metadata?.role === "company" ? "company" : "student";
+        const fallbackName =
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          authUser.email?.split("@")[0] ||
+          "User";
+
+        const { data: inserted } = await supabase
+          .from("profiles")
+          .upsert({
+            id: authUser.id,
+            email: authUser.email,
+            full_name: fallbackName,
+            phone: authUser.user_metadata?.phone || "",
+            role: metaRole,
+          })
+          .select("*")
+          .maybeSingle();
+
+        prof = inserted || {
           id: authUser.id,
           email: authUser.email,
           full_name: fallbackName,
           phone: authUser.user_metadata?.phone || "",
           role: metaRole,
-        })
-        .select("*")
-        .single();
-      prof = inserted;
+          is_active: true,
+        };
+
+        if (metaRole === "student") {
+          await supabase
+            .from("student_profiles")
+            .upsert({ id: authUser.id }, { onConflict: "id" });
+        } else if (metaRole === "company") {
+          await supabase.from("companies").upsert(
+            {
+              owner_id: authUser.id,
+              name: fallbackName,
+              slug:
+                fallbackName.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+                "-" +
+                authUser.id.slice(0, 6),
+              description: "",
+              industry: "IT & Software Development",
+              city: "Casablanca",
+            },
+            { onConflict: "owner_id" }
+          );
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to load profile:", err);
     }
 
-    setProfile(prof || null);
+    // Ensure role is never left null for an authenticated user (prevents redirect loops)
+    if (!prof) {
+      const safeMetaRole =
+        authUser.user_metadata?.role === "company" ? "company" : "student";
+      prof = {
+        id: authUser.id,
+        email: authUser.email,
+        full_name:
+          authUser.user_metadata?.full_name ||
+          authUser.email?.split("@")[0] ||
+          "User",
+        role: safeMetaRole,
+        is_active: true,
+      };
+    }
 
-    if (prof?.role === "student") {
-      const [{ data: sp }, { data: cv }] = await Promise.all([
-        supabase
-          .from("student_profiles")
+    setProfile(prof);
+
+    try {
+      if (prof?.role === "student") {
+        const [{ data: sp }, { data: cv }] = await Promise.all([
+          supabase
+            .from("student_profiles")
+            .select("*")
+            .eq("id", authUser.id)
+            .maybeSingle(),
+          supabase
+            .from("cv_analyses")
+            .select("*")
+            .eq("student_id", authUser.id)
+            .eq("is_valid_cv", true)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+        ]);
+        setStudentProfile(sp || null);
+        setLatestCv(cv || null);
+        setCompanyProfile(null);
+      } else if (prof?.role === "company") {
+        const { data: cp } = await supabase
+          .from("companies")
           .select("*")
-          .eq("id", authUser.id)
-          .maybeSingle(),
-        supabase
-          .from("cv_analyses")
-          .select("*")
-          .eq("student_id", authUser.id)
-          .eq("is_valid_cv", true)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      setStudentProfile(sp || null);
-      setLatestCv(cv || null);
-      setCompanyProfile(null);
-    } else if (prof?.role === "company") {
-      const { data: cp } = await supabase
-        .from("companies")
-        .select("*")
-        .eq("owner_id", authUser.id)
-        .maybeSingle();
-      setCompanyProfile(cp || null);
-      setStudentProfile(null);
-      setLatestCv(null);
-    } else {
-      setStudentProfile(null);
-      setCompanyProfile(null);
-      setLatestCv(null);
+          .eq("owner_id", authUser.id)
+          .maybeSingle();
+        setCompanyProfile(cp || null);
+        setStudentProfile(null);
+        setLatestCv(null);
+      } else {
+        setStudentProfile(null);
+        setCompanyProfile(null);
+        setLatestCv(null);
+      }
+    } catch (err) {
+      console.warn("Failed to load role workspace data:", err);
     }
 
     return prof;
@@ -98,25 +154,35 @@ export function AuthProvider({ children }) {
 
     let active = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      const currentSession = data?.session || null;
-      setSession(currentSession);
-      setUser(currentSession?.user || null);
-      if (currentSession?.user) {
-        await loadAccountData(currentSession.user);
-      }
-      if (active) setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!active) return;
+        const currentSession = data?.session || null;
+        if (currentSession?.user) {
+          await loadAccountData(currentSession.user);
+        }
+        if (!active) return;
+        setSession(currentSession);
+        setUser(currentSession?.user || null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       async (_event, nextSession) => {
         if (!active) return;
-        setSession(nextSession || null);
-        setUser(nextSession?.user || null);
         if (nextSession?.user) {
+          setLoading(true);
           await loadAccountData(nextSession.user);
+          if (!active) return;
+          setSession(nextSession);
+          setUser(nextSession.user);
         } else {
+          setSession(null);
+          setUser(null);
           setProfile(null);
           setStudentProfile(null);
           setCompanyProfile(null);
@@ -153,11 +219,13 @@ export function AuthProvider({ children }) {
       await supabase.auth.signOut();
       return {
         error: new Error(
-          "This account has been deactivated by an administrator. Please contact E-Stage Support."
+          "This account has been deactivated by an administrator. Please contact E-STAGE Support (yourfuturewithestage@gmail.com)."
         ),
       };
     }
 
+    setSession(data.session || null);
+    setUser(data.user || null);
     return { data, profile: loadedProfile };
   };
 
@@ -189,6 +257,8 @@ export function AuthProvider({ children }) {
     const needsEmailConfirmation = Boolean(data.user && !data.session);
     if (data.session?.user) {
       await loadAccountData(data.session.user);
+      setSession(data.session);
+      setUser(data.session.user);
     }
 
     return { data, needsEmailConfirmation };

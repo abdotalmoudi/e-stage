@@ -20,6 +20,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSubscription } from "../../context/SubscriptionContext";
 import { APPLICATION_STATUS_META, INTERNSHIP_TYPES } from "../../data/constants";
 import {
@@ -42,6 +43,7 @@ import {
 
 export default function StudentDashboard() {
   const { user, profile, studentProfile, latestCv } = useAuth();
+  const { t } = useLanguage();
   const { isPremium } = useSubscription();
 
   const [loading, setLoading] = useState(true);
@@ -101,21 +103,20 @@ export default function StudentDashboard() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-                Student Dashboard
+                {t("studentDash.badge")}
               </span>
               {isPremium && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/20 px-3 py-1 text-xs font-semibold text-amber-100">
                   <Crown className="h-3.5 w-3.5" />
-                  Premium Active
+                  {t("nav.premiumActive")}
                 </span>
               )}
             </div>
             <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">
-              Welcome back, {firstName}!
+              {t("studentDash.welcome", { name: firstName })}
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-lavender-100/90">
-              Your internship matches are computed directly from your profile,
-              skills, preferred Moroccan cities, and verified PDF CV.
+              {t("studentDash.subtitle")}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -124,13 +125,13 @@ export default function StudentDashboard() {
               className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-violet-700 shadow transition hover:-translate-y-0.5"
             >
               <FileCheck2 className="h-4 w-4" />
-              <span>{latestCv ? "Review CV Analysis" : "Upload & Analyze CV"}</span>
+              <span>{latestCv ? t("studentDash.reviewCv") : t("studentDash.uploadCv")}</span>
             </Link>
             <Link
               to="/student/profile"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
             >
-              <span>Edit Profile</span>
+              <span>{t("studentDash.editProfile")}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -140,11 +141,11 @@ export default function StudentDashboard() {
       {/* Career Intelligence Quick Suite */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { to: "/student/career-passport", icon: Award, label: "Career Passport", desc: "Readiness & breakdown" },
-          { to: "/student/skill-gap", icon: Target, label: "Skill Gap Analyzer", desc: "Missing skills & courses" },
-          { to: "/student/interview-simulator", icon: Mic, label: "Interview Simulator", desc: "Technical & HR practice" },
-          { to: "/directory", icon: Globe2, label: "Morocco Directory", desc: "All 12 regions" },
-          { to: "/map", icon: MapIcon, label: "Companies Map", desc: "Verified GPS locations" },
+          { to: "/student/career-passport", icon: Award, label: t("nav.careerPassport"), desc: t("studentDash.suitePassportDesc") },
+          { to: "/student/skill-gap", icon: Target, label: t("nav.skillGap"), desc: t("studentDash.suiteGapDesc") },
+          { to: "/student/interview-simulator", icon: Mic, label: t("nav.interviewSim"), desc: t("studentDash.suiteInterviewDesc") },
+          { to: "/directory", icon: Globe2, label: t("nav.directory"), desc: t("studentDash.suiteDirectoryDesc") },
+          { to: "/map", icon: MapIcon, label: t("nav.companiesMap"), desc: t("studentDash.suiteMapDesc") },
         ].map((item) => (
           <Link
             key={item.to}
@@ -170,34 +171,41 @@ export default function StudentDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={UserCheck}
-          label="Profile Completion"
+          label={t("studentDash.profileCompletion")}
           value={`${completion.percentage}%`}
-          hint={`${completion.completedCount}/${completion.totalCount} items complete`}
+          hint={t("studentDash.itemsComplete", {
+            done: completion.completedCount,
+            total: completion.totalCount,
+          })}
           accent="violet"
         />
         <StatCard
           icon={FileCheck2}
-          label="CV Status"
-          value={latestCv?.is_valid_cv ? `${latestCv.quality_score}%` : "Not Uploaded"}
+          label={t("studentDash.cvStatus")}
+          value={latestCv?.is_valid_cv ? `${latestCv.quality_score}%` : t("studentDash.notUploaded")}
           hint={
             latestCv?.is_valid_cv
-              ? `${latestCv.extracted_skills?.length || 0} skills extracted`
-              : "Upload a PDF CV for analysis"
+              ? t("studentDash.skillsExtracted", {
+                  count: latestCv.extracted_skills?.length || 0,
+                })
+              : t("studentDash.uploadPdfHint")
           }
           accent={latestCv?.is_valid_cv ? "emerald" : "amber"}
         />
         <StatCard
           icon={Sparkles}
-          label="Top Match Score"
+          label={t("studentDash.topMatchScore")}
           value={rankedMatches.length ? `${rankedMatches[0].score}%` : "—"}
-          hint={rankedMatches[0]?.name || "Complete profile to rank"}
+          hint={rankedMatches[0]?.name || t("studentDash.completeProfileRank")}
           accent="blue"
         />
         <StatCard
           icon={Briefcase}
-          label="Applications"
+          label={t("studentDash.applicationsLabel")}
           value={applications.length}
-          hint={`${applications.filter((a) => a.status === "pending").length} pending review`}
+          hint={t("studentDash.pendingReview", {
+            count: applications.filter((a) => a.status === "pending").length,
+          })}
           accent="violet"
         />
       </div>
@@ -208,10 +216,10 @@ export default function StudentDashboard() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-                Profile Readiness
+                {t("studentDash.profileReadiness")}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Complete profiles receive higher-precision company matches.
+                {t("studentDash.profileReadinessDesc")}
               </p>
             </div>
             <ProgressRing score={completion.percentage} size={58} />
@@ -227,7 +235,7 @@ export default function StudentDashboard() {
           {completion.missing.length > 0 ? (
             <div className="mt-4">
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Recommended next steps:
+                {t("studentDash.recommendedSteps")}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {completion.missing.slice(0, 5).map((item) => (
@@ -240,13 +248,13 @@ export default function StudentDashboard() {
           ) : (
             <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
-              Your student profile is 100% ready for applications!
+              {t("studentDash.profileReady100")}
             </p>
           )}
 
           <div className="mt-5 flex justify-end">
             <Link to="/student/profile" className="estage-btn-secondary text-xs">
-              Update Profile
+              {t("studentDash.updateProfile")}
             </Link>
           </div>
         </div>
@@ -255,16 +263,16 @@ export default function StudentDashboard() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-                CV Scanner & Analysis Status
+                {t("studentDash.cvScannerStatus")}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real PDF extraction verifies structure and extracts your skills.
+                {t("studentDash.cvScannerDesc")}
               </p>
             </div>
             {latestCv?.is_valid_cv ? (
-              <Badge variant="emerald">Verified CV</Badge>
+              <Badge variant="emerald">{t("studentDash.verifiedCv")}</Badge>
             ) : (
-              <Badge variant="amber">Action Needed</Badge>
+              <Badge variant="amber">{t("studentDash.actionNeeded")}</Badge>
             )}
           </div>
 
@@ -297,18 +305,15 @@ export default function StudentDashboard() {
             <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
               <FileWarning className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
-                <p className="font-semibold">No verified PDF CV uploaded yet</p>
-                <p className="mt-1">
-                  Review our professional CV structure guide and upload your PDF
-                  CV to unlock full skill detection and applications.
-                </p>
+                <p className="font-semibold">{t("studentDash.noCvTitle")}</p>
+                <p className="mt-1">{t("studentDash.noCvDesc")}</p>
               </div>
             </div>
           )}
 
           <div className="mt-5 flex justify-end">
             <Link to="/student/cv-scanner" className="estage-btn-primary text-xs">
-              Open CV Scanner
+              {t("studentDash.openCvScanner")}
             </Link>
           </div>
         </div>
@@ -319,17 +324,17 @@ export default function StudentDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-xl font-bold text-navy-950 dark:text-white">
-              Recommended Companies For You
+              {t("studentDash.recommendedCompanies")}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ranked deterministically by study field, skills, internship type, and city.
+              {t("studentDash.recommendedDesc")}
             </p>
           </div>
           <Link
             to="/student/matches"
             className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
           >
-            View all matches <ArrowRight className="h-3.5 w-3.5" />
+            {t("studentDash.viewAllMatches")} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -402,12 +407,12 @@ export default function StudentDashboard() {
                   ) : (
                     <span />
                   )}
-                  <Link
-                    to={`/student/companies/${c.id}`}
-                    className="estage-btn-secondary !px-3.5 !py-1.5 text-xs"
-                  >
-                    View Profile & Apply
-                  </Link>
+                      <Link
+                        to={`/student/companies/${c.id}`}
+                        className="estage-btn-secondary !px-3.5 !py-1.5 text-xs"
+                      >
+                        {t("studentDash.viewProfileApply")}
+                      </Link>
                 </div>
               </div>
             ))}
@@ -421,24 +426,24 @@ export default function StudentDashboard() {
         <div className="estage-card p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-navy-950 dark:text-white">
-              Available Internship Opportunities
+              {t("studentDash.availableOffers")}
             </h2>
             <Link
               to="/student/matches"
               className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
             >
-              Explore
+              {t("studentDash.explore")}
             </Link>
           </div>
           {offers.length === 0 ? (
             <div className="mt-4">
               <EmptyState
                 icon={Briefcase}
-                title="No published company offers yet"
-                description="Verified recruiters can post live internship offers from their Company Dashboard. Meanwhile, explore matched Moroccan reference companies."
+                title={t("studentDash.noOffersTitle")}
+                description={t("studentDash.noOffersDesc")}
                 action={
                   <Link to="/student/matches" className="estage-btn-secondary text-xs">
-                    Browse Matched Companies
+                    {t("studentDash.browseMatched")}
                   </Link>
                 }
               />
@@ -481,13 +486,13 @@ export default function StudentDashboard() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-navy-950 dark:text-white">
                 <Bookmark className="h-4 w-4 text-violet-600" />
-                Saved Companies
+                {t("studentDash.savedCompanies")}
               </h2>
               <Badge variant="neutral">{savedCompanies.length}</Badge>
             </div>
             {savedCompanies.length === 0 ? (
               <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                Bookmark companies in Smart Matches to keep a shortlist here.
+                {t("studentDash.savedEmpty")}
               </p>
             ) : (
               <div className="mt-3 space-y-2">
@@ -512,11 +517,11 @@ export default function StudentDashboard() {
           <div className="estage-card p-5">
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-navy-950 dark:text-white">
               <Bell className="h-4 w-4 text-violet-600" />
-              Recent Notifications
+              {t("studentDash.recentNotifications")}
             </h2>
             {notifications.length === 0 ? (
               <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                No notifications yet.
+                {t("nav.noNotifications")}
               </p>
             ) : (
               <div className="mt-3 space-y-2.5">
@@ -543,27 +548,19 @@ export default function StudentDashboard() {
       <section className="estage-card p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-            Recent Applications
+            {t("studentDash.recentApps")}
           </h2>
           <Link
             to="/student/applications"
             className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
           >
-            Track all applications
+            {t("studentDash.trackAllApps")}
           </Link>
         </div>
 
         {applications.length === 0 ? (
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            You haven&apos;t submitted any internship applications yet. Visit{" "}
-            <Link to="/student/matches" className="font-semibold text-violet-600 underline">
-              Smart Matches
-            </Link>{" "}
-            or{" "}
-            <Link to="/student/apply" className="font-semibold text-violet-600 underline">
-              Apply Now
-            </Link>{" "}
-            to submit your first application.
+            {t("studentDash.noAppsYet")}
           </p>
         ) : (
           <div className="mt-4 divide-y divide-lavender-100 dark:divide-navy-800">

@@ -9,6 +9,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSubscription } from "../../context/SubscriptionContext";
 import { INTERNSHIP_TYPES } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
@@ -28,6 +29,7 @@ export default function ApplyPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, profile, studentProfile, latestCv, refreshAccountData } = useAuth();
+  const { t } = useLanguage();
   const { isPremium } = useSubscription();
 
   const [companies, setCompanies] = useState([]);
@@ -251,10 +253,10 @@ export default function ApplyPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Apply for an Internship
+            {t("apply.title")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Submit a Standard Application or launch the multi-step Premium Application workflow.
+            {t("apply.subtitle")}
           </p>
         </div>
         <button
@@ -267,7 +269,7 @@ export default function ApplyPage() {
           className="estage-btn-primary shrink-0"
         >
           <Crown className="h-4 w-4" />
-          <span>{isPremium ? "Launch Premium Apply" : "Upgrade to Premium Apply"}</span>
+          <span>{isPremium ? t("apply.openPremium") : t("apply.unlockPremium")}</span>
         </button>
       </div>
 
@@ -288,9 +290,9 @@ export default function ApplyPage() {
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Full Name</label>
+              <label className="mb-1 block text-xs font-semibold">{t("auth.fullNameLabel")}</label>
               <input
                 required
                 className="estage-input"
@@ -299,7 +301,7 @@ export default function ApplyPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Email</label>
+              <label className="mb-1 block text-xs font-semibold">{t("common.email")}</label>
               <input
                 required
                 type="email"
@@ -310,7 +312,7 @@ export default function ApplyPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold">
-                Phone Number
+                {t("common.phone")}
               </label>
               <input
                 required
@@ -322,7 +324,7 @@ export default function ApplyPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold">
-                Internship Type
+                {t("matches.internshipType")}
               </label>
               <select
                 className="estage-input"

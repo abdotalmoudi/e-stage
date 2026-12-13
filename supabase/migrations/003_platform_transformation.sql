@@ -742,6 +742,12 @@ create trigger trg_user_preferences_updated_at
 
 alter table public.user_preferences enable row level security;
 
+-- Allow authenticated users whose public.profiles row was cleared to recreate student/company profile safely
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check (auth.uid() = id and role in ('student', 'company'));
+
 drop policy if exists "Users manage own preferences" on public.user_preferences;
 create policy "Users manage own preferences"
   on public.user_preferences for all

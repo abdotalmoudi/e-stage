@@ -2,10 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, CheckCircle2, KeyRound, Lock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { BrandLogo } from "../../components/ui/BrandLogo";
 
 export default function ResetPasswordPage() {
   const { updatePassword } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -42,10 +44,10 @@ export default function ResetPasswordPage() {
           <KeyRound className="h-6 w-6" />
         </div>
         <h1 className="mt-4 font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-          Set a new password
+          {t("auth.resetTitle")}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Choose a strong password for your E-Stage account.
+          {t("auth.resetSubtitle")}
         </p>
 
         {error && (
@@ -64,34 +66,34 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                New Password
+                {t("auth.newPassword")}
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="estage-input pl-10"
-                  placeholder="Minimum 8 characters"
+                  className="estage-input ps-10"
+                  placeholder="••••••••"
                 />
               </div>
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Confirm New Password
+                {t("auth.confirmPasswordLabel")}
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="password"
                   required
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  className="estage-input pl-10"
-                  placeholder="Repeat password"
+                  className="estage-input ps-10"
+                  placeholder="••••••••"
                 />
               </div>
             </div>
@@ -101,7 +103,7 @@ export default function ResetPasswordPage() {
               disabled={loading}
               className="estage-btn-primary w-full py-3"
             >
-              {loading ? "Updating..." : "Update Password"}
+              {loading ? t("common.loading") : t("auth.updatePasswordBtn")}
             </button>
           </form>
         )}

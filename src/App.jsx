@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
@@ -57,7 +58,8 @@ function RootRedirect() {
 
 export default function App() {
   return (
-    <ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
       <AuthProvider>
         <LanguageProvider>
           <SubscriptionProvider>
@@ -320,11 +322,12 @@ export default function App() {
 
                   <Route path="*" element={<RootRedirect />} />
                 </Routes>
-              </BrowserRouter>
-            </DirectoryFilterProvider>
-          </SubscriptionProvider>
-        </LanguageProvider>
-      </AuthProvider>
-    </ThemeProvider>
+          </BrowserRouter>
+        </DirectoryFilterProvider>
+      </SubscriptionProvider>
+    </LanguageProvider>
+  </AuthProvider>
+</ThemeProvider>
+</ErrorBoundary>
   );
 }

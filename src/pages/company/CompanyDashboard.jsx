@@ -11,12 +11,14 @@ import {
   Star,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { APPLICATION_STATUS_META, INTERNSHIP_TYPES } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
 import { Badge, CompanyAvatar, StatCard } from "../../components/ui/Primitives";
 
 export default function CompanyDashboard() {
   const { companyProfile } = useAuth();
+  const { t } = useLanguage();
   const [offers, setOffers] = useState([]);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,17 +67,17 @@ export default function CompanyDashboard() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-                  {companyProfile?.name || "Company Workspace"}
+                  {companyProfile?.name || t("company.overviewTitle")}
                 </h1>
                 {companyProfile?.is_verified ? (
                   <Badge variant="emerald">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Verified Company
+                    {t("company.verifiedCompanyBadge")}
                   </Badge>
                 ) : (
                   <Badge variant="amber">
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Pending Admin Verification
+                    {t("company.pendingVerificationBadge")}
                   </Badge>
                 )}
               </div>
@@ -88,20 +90,18 @@ export default function CompanyDashboard() {
           <div className="flex flex-wrap gap-3">
             <Link to="/company/offers" className="estage-btn-primary">
               <Briefcase className="h-4 w-4" />
-              <span>Manage Offers</span>
+              <span>{t("company.manageOffers")}</span>
             </Link>
             <Link to="/company/profile" className="estage-btn-secondary">
               <Building2 className="h-4 w-4" />
-              <span>Edit Company Profile</span>
+              <span>{t("company.editProfile")}</span>
             </Link>
           </div>
         </div>
 
         {!companyProfile?.is_verified && (
           <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/25 dark:text-amber-200">
-            <strong>Verification Note:</strong> Complete your company profile
-            with your official website and recruitment email so an E-Stage
-            administrator can verify your organization and recruitment email.
+            {t("company.verificationNotice")}
           </div>
         )}
       </div>
@@ -110,14 +110,14 @@ export default function CompanyDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={Briefcase}
-          label="Active Offers"
+          label={t("company.activeOffers")}
           value={loading ? "—" : activeOffers}
-          hint={`${offers.length} total offers`}
+          hint={`${offers.length}`}
           accent="violet"
         />
         <StatCard
           icon={FileText}
-          label="Total Applications"
+          label={t("company.totalApps")}
           value={loading ? "—" : applications.length}
           hint="Scoped to your organization"
           accent="blue"

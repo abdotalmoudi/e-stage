@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import {
   COMPANY_SECTORS,
   EDUCATION_LEVELS,
@@ -34,6 +35,7 @@ import { Badge, ProgressRing } from "../../components/ui/Primitives";
 
 export default function StudentProfile() {
   const { user, profile, studentProfile, latestCv, refreshAccountData } = useAuth();
+  const { lang, t } = useLanguage();
 
   const [personal, setPersonal] = useState({
     full_name: "",
@@ -242,17 +244,17 @@ export default function StudentProfile() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Student Profile
+            {t("profile.title")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Keep your personal, academic, and professional details updated for accurate matching.
+            {t("profile.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2.5 rounded-2xl border border-lavender-200 bg-white px-4 py-2 dark:border-navy-700 dark:bg-navy-900">
             <ProgressRing score={previewCompletion.percentage} size={44} strokeWidth={4} />
             <div className="text-xs">
-              <p className="font-bold text-navy-950 dark:text-white">Completion</p>
+              <p className="font-bold text-navy-950 dark:text-white">{t("profile.completion")}</p>
               <p className="text-slate-500 dark:text-slate-400">
                 {previewCompletion.completedCount}/{previewCompletion.totalCount}
               </p>
@@ -260,7 +262,7 @@ export default function StudentProfile() {
           </div>
           <button type="submit" disabled={saving} className="estage-btn-primary">
             <Save className="h-4 w-4" />
-            <span>{saving ? "Saving..." : "Save Profile"}</span>
+            <span>{saving ? t("common.saving") : t("profile.saveProfile")}</span>
           </button>
         </div>
       </div>
@@ -287,7 +289,7 @@ export default function StudentProfile() {
         <div className="flex items-center gap-2 border-b border-lavender-100 pb-4 dark:border-navy-800">
           <User className="h-5 w-5 text-violet-600" />
           <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-            Personal Information
+            {t("profile.personalInfo")}
           </h2>
         </div>
 
@@ -331,7 +333,7 @@ export default function StudentProfile() {
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-semibold">Full Name</label>
+            <label className="mb-1 block text-xs font-semibold">{t("auth.fullNameLabel")}</label>
             <input
               required
               className="estage-input"
@@ -342,7 +344,7 @@ export default function StudentProfile() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Email</label>
+            <label className="mb-1 block text-xs font-semibold">{t("common.email")}</label>
             <input
               disabled
               className="estage-input cursor-not-allowed opacity-70"
@@ -350,7 +352,7 @@ export default function StudentProfile() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Phone Number</label>
+            <label className="mb-1 block text-xs font-semibold">{t("common.phone")}</label>
             <input
               className="estage-input"
               placeholder="+212 6 00 00 00 00"
@@ -361,7 +363,7 @@ export default function StudentProfile() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Current City</label>
+            <label className="mb-1 block text-xs font-semibold">{t("common.city")}</label>
             <select
               className="estage-input"
               value={personal.city}
@@ -384,14 +386,14 @@ export default function StudentProfile() {
         <div className="flex items-center gap-2 border-b border-lavender-100 pb-4 dark:border-navy-800">
           <GraduationCap className="h-5 w-5 text-violet-600" />
           <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-            Academic Information
+            {t("profile.academicInfo")}
           </h2>
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-1">
             <label className="mb-1 block text-xs font-semibold">
-              University / School
+              {t("profile.university")}
             </label>
             <input
               list="morocco-universities"
@@ -410,7 +412,7 @@ export default function StudentProfile() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Degree</label>
+            <label className="mb-1 block text-xs font-semibold">{t("profile.degree")}</label>
             <input
               className="estage-input"
               placeholder="e.g. State Engineer, Master, Licence"
@@ -502,13 +504,13 @@ export default function StudentProfile() {
         <div className="flex items-center gap-2 border-b border-lavender-100 pb-4 dark:border-navy-800">
           <Briefcase className="h-5 w-5 text-violet-600" />
           <h2 className="font-display text-lg font-bold text-navy-950 dark:text-white">
-            Professional Information
+            {t("profile.professionalInfo")}
           </h2>
         </div>
 
         <div>
           <label className="mb-1 block text-xs font-semibold">
-            Professional Summary / Bio
+            {t("profile.bio")}
           </label>
           <textarea
             rows={3}
@@ -577,7 +579,7 @@ export default function StudentProfile() {
         {/* Soft Skills */}
         <div>
           <label className="mb-2 block text-xs font-semibold">
-            Soft Skills ({professional.soft_skills.length} selected)
+            {t("profile.softSkills")} ({professional.soft_skills.length})
           </label>
           <div className="flex flex-wrap gap-2">
             {SOFT_SKILLS_CATALOG.map((skill) => {
@@ -610,7 +612,7 @@ export default function StudentProfile() {
         {/* Career Interests */}
         <div>
           <label className="mb-2 block text-xs font-semibold">
-            Career Interests ({professional.career_interests.length} selected)
+            {t("profile.careerInterests")} ({professional.career_interests.length})
           </label>
           <div className="flex flex-wrap gap-2">
             {COMPANY_SECTORS.map((sec) => {
@@ -633,7 +635,7 @@ export default function StudentProfile() {
                       : "border-lavender-200 bg-white text-slate-600 hover:border-violet-300 dark:border-navy-700 dark:bg-navy-850 dark:text-slate-300"
                   }`}
                 >
-                  {sec.en}
+                  {lang === "ar" ? sec.ar : lang === "fr" ? sec.fr : sec.en}
                 </button>
               );
             })}
@@ -643,7 +645,7 @@ export default function StudentProfile() {
         {/* Preferred Cities */}
         <div>
           <label className="mb-2 block text-xs font-semibold">
-            Preferred Internship Cities
+            {t("profile.preferredCities")}
           </label>
           <div className="flex flex-wrap gap-2">
             {MOROCCO_CITIES.map((city) => {
@@ -671,7 +673,7 @@ export default function StudentProfile() {
           <div className="flex items-center justify-between">
             <label className="flex items-center gap-1.5 text-xs font-semibold">
               <Languages className="h-4 w-4 text-violet-600" />
-              Languages
+              {t("profile.languages")}
             </label>
             <button
               type="button"

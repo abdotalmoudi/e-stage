@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { CV_GOOD_SECTIONS } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
 import { uploadCvToStorage } from "../../services/dataService";
@@ -22,6 +23,7 @@ import { Badge, Modal, ProgressRing } from "../../components/ui/Primitives";
 
 export default function CVScannerPage() {
   const { user, studentProfile, latestCv, refreshAccountData } = useAuth();
+  const { t } = useLanguage();
 
   const [dragOver, setDragOver] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -154,7 +156,7 @@ export default function CVScannerPage() {
           className="estage-btn-secondary shrink-0"
         >
           <Eye className="h-4 w-4" />
-          <span>View Full Example CV</span>
+          <span>{t("cvScanner.guideBtn")}</span>
         </button>
       </div>
 
@@ -226,11 +228,11 @@ export default function CVScannerPage() {
           </div>
           <p className="mt-3 font-display text-base font-bold text-navy-950 dark:text-white">
             {analyzing
-              ? "Extracting PDF text and analyzing CV structure..."
-              : "Drag & drop your PDF CV here, or click to browse"}
+              ? t("cvScanner.analyzing")
+              : t("cvScanner.dropTitle")}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Validates PDF signature, file size (max 5 MB), CV structure, sections & skills.
+            {t("cvScanner.dropHint")}
           </p>
           <input
             type="file"
@@ -291,13 +293,13 @@ export default function CVScannerPage() {
                 <div className="text-center">
                   <ProgressRing score={activeResult.qualityScore} size={62} />
                   <p className="mt-1 text-[11px] font-semibold text-slate-500">
-                    Structure
+                    {t("cvScanner.qualityScore")}
                   </p>
                 </div>
                 <div className="text-center">
                   <ProgressRing score={activeResult.readabilityScore} size={62} />
                   <p className="mt-1 text-[11px] font-semibold text-slate-500">
-                    Readability
+                    {t("cvScanner.readabilityScore")}
                   </p>
                 </div>
               </div>

@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSubscription } from "../../context/SubscriptionContext";
 import {
   INTERNSHIP_TYPES,
@@ -39,6 +40,7 @@ import PremiumApplyWizardModal from "../../components/premium/PremiumApplyWizard
 
 export default function MatchesPage() {
   const { user, studentProfile, latestCv } = useAuth();
+  const { t } = useLanguage();
   const { isPremium } = useSubscription();
   const navigate = useNavigate();
 
@@ -168,17 +170,16 @@ export default function MatchesPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Smart Company Matching
+            {t("matches.title")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Deterministic compatibility scores calculated from your profile,
-            skills, languages, and CV.
+            {t("matches.subtitle")}
           </p>
         </div>
         {isPremium && (
           <Badge variant="violet" className="self-start px-3 py-1.5 text-xs">
             <Crown className="h-3.5 w-3.5" />
-            Premium Apply Unlocked
+            {t("matches.premiumUnlocked")}
           </Badge>
         )}
       </div>
@@ -195,7 +196,7 @@ export default function MatchesPage() {
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-display text-sm font-bold text-navy-950 dark:text-white">
               <Filter className="h-4 w-4 text-violet-600" />
-              Search & Filters
+              {t("common.filter")}
             </h2>
             <button
               type="button"
@@ -213,41 +214,41 @@ export default function MatchesPage() {
               }
               className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
             >
-              Reset
+              {t("common.reset")}
             </button>
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-slate-400" />
             <input
-              placeholder="Company, skill, industry..."
+              placeholder={t("matches.searchPlaceholder")}
               value={filters.q}
               onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-              className="estage-input pl-9"
+              className="estage-input ps-9"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Sort by</label>
+            <label className="mb-1 block text-xs font-semibold">{t("matches.sortBy")}</label>
             <select
               className="estage-input"
               value={filters.sort}
               onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
             >
-              <option value="score">Highest Match %</option>
-              <option value="name">Company Name</option>
-              <option value="city">City</option>
+              <option value="score">{t("matches.highestMatch")}</option>
+              <option value="name">{t("matches.companyName")}</option>
+              <option value="city">{t("common.city")}</option>
             </select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">City</label>
+            <label className="mb-1 block text-xs font-semibold">{t("common.city")}</label>
             <select
               className="estage-input"
               value={filters.city}
               onChange={(e) => setFilters({ ...filters, city: e.target.value })}
             >
-              <option value="">All cities</option>
+              <option value="">{t("directory.allCities")}</option>
               {MOROCCO_CITIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -258,7 +259,7 @@ export default function MatchesPage() {
 
           <div>
             <label className="mb-1 block text-xs font-semibold">
-              Study Field
+              {t("matches.studyField")}
             </label>
             <select
               className="estage-input"
@@ -267,7 +268,7 @@ export default function MatchesPage() {
                 setFilters({ ...filters, field: e.target.value })
               }
             >
-              <option value="">All fields</option>
+              <option value="">{t("common.all")}</option>
               {STUDY_FIELDS.map((f) => (
                 <option key={f} value={f}>
                   {f}
@@ -278,17 +279,17 @@ export default function MatchesPage() {
 
           <div>
             <label className="mb-1 block text-xs font-semibold">
-              Internship Type
+              {t("matches.internshipType")}
             </label>
             <select
               className="estage-input"
               value={filters.type}
               onChange={(e) => setFilters({ ...filters, type: e.target.value })}
             >
-              <option value="">All types</option>
-              {Object.values(INTERNSHIP_TYPES).map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
+              <option value="">{t("common.all")}</option>
+              {Object.values(INTERNSHIP_TYPES).map((it) => (
+                <option key={it.key} value={it.key}>
+                  {it.label}
                 </option>
               ))}
             </select>
@@ -296,7 +297,7 @@ export default function MatchesPage() {
 
           <div>
             <div className="flex justify-between text-xs font-semibold">
-              <span>Minimum match</span>
+              <span>{t("matches.minScore")}</span>
               <span className="text-violet-600 dark:text-violet-300">
                 {filters.minScore}%
               </span>
@@ -324,7 +325,7 @@ export default function MatchesPage() {
                 }
                 className="h-4 w-4 rounded accent-violet-600"
               />
-              <span>Verified Partner Companies only</span>
+              <span>{t("matches.onlyVerified")}</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2">
               <input
@@ -335,7 +336,7 @@ export default function MatchesPage() {
                 }
                 className="h-4 w-4 rounded accent-violet-600"
               />
-              <span>Saved Favorites only</span>
+              <span>{t("matches.onlySaved")}</span>
             </label>
           </div>
         </aside>

@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import {
   COMPANY_SECTORS,
   INTERNSHIP_TYPES,
@@ -22,6 +23,7 @@ import { Badge, CompanyAvatar } from "../../components/ui/Primitives";
 
 export default function CompanyProfilePage() {
   const { user, companyProfile, refreshAccountData } = useAuth();
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     name: "",
     logo_url: "",
@@ -154,15 +156,15 @@ export default function CompanyProfilePage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Company Profile
+            {t("company.profileTitle")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Manage your organization&apos;s public profile, recruitment contact, and preferred candidate fields.
+            {t("company.profileSubtitle")}
           </p>
         </div>
         <button type="submit" disabled={saving} className="estage-btn-primary">
           <Save className="h-4 w-4" />
-          <span>{saving ? "Saving..." : "Save Company Profile"}</span>
+          <span>{saving ? t("common.saving") : t("company.saveCompanyProfile")}</span>
         </button>
       </div>
 

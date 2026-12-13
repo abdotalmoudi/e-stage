@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Briefcase, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useLanguage } from "../../context/LanguageContext";
 import { INTERNSHIP_TYPES } from "../../data/constants";
 import { Badge, EmptyState } from "../../components/ui/Primitives";
 
 export default function AdminOffersPage() {
+  const { t } = useLanguage();
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -43,10 +45,10 @@ export default function AdminOffersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-          Internship Offers Management
+          {t("admin.offersTitle")}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Moderate and manage all internship offers published across E-Stage.
+          {t("admin.offersSubtitle")}
         </p>
       </div>
 

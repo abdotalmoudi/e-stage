@@ -409,10 +409,10 @@ export default function AdminCompaniesPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Company Trust, Verification & Directory Admin
+            {t("admin.companiesTitle")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Audit company verification checks, manage directory records, and bulk-import verified organizations.
+            {t("admin.companiesSubtitle")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -422,11 +422,11 @@ export default function AdminCompaniesPage() {
             className="estage-btn-secondary"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            <span>Bulk Import CSV/JSON</span>
+            <span>{t("admin.bulkImport")}</span>
           </button>
           <button type="button" onClick={openCreate} className="estage-btn-primary">
             <Plus className="h-4 w-4" />
-            <span>Add Company</span>
+            <span>{t("admin.addCompany")}</span>
           </button>
         </div>
       </div>

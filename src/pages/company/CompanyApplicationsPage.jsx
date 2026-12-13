@@ -9,6 +9,7 @@ import {
   Star,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { APPLICATION_STATUS_META, INTERNSHIP_TYPES } from "../../data/constants";
 import { supabase } from "../../lib/supabase";
 import { getCvSignedUrl } from "../../services/dataService";
@@ -16,6 +17,7 @@ import { Badge, EmptyState, Modal } from "../../components/ui/Primitives";
 
 export default function CompanyApplicationsPage() {
   const { companyProfile } = useAuth();
+  const { t } = useLanguage();
   const [applications, setApplications] = useState([]);
   const [studentProfilesMap, setStudentProfilesMap] = useState({});
   const [loading, setLoading] = useState(true);
@@ -158,10 +160,10 @@ export default function CompanyApplicationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-          Candidate Applications
+          {t("company.appsTitle")}
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Review candidates who applied to {companyProfile?.name}, filter by skills, inspect CVs, and update statuses.
+          {t("company.appsSubtitle")}
         </p>
       </div>
 

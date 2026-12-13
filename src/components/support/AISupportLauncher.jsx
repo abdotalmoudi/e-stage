@@ -11,9 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { OFFICIAL_SUPPORT_EMAIL, OFFICIAL_SUPPORT_MAILTO } from "../../data/constants";
+import { useLanguage } from "../../context/LanguageContext";
 import { supabase } from "../../lib/supabase";
 
 export function AISupportLauncher() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -90,7 +92,7 @@ export function AISupportLauncher() {
         className="fixed bottom-5 end-5 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
       >
         <Sparkles className="h-4 w-4" />
-        <span className="hidden sm:inline">E-STAGE AI Support</span>
+        <span className="hidden sm:inline">{t("nav.support")}</span>
       </button>
 
       <AnimatePresence>

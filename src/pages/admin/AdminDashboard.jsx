@@ -11,10 +11,12 @@ import {
   Users,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useLanguage } from "../../context/LanguageContext";
 import { APPLICATION_STATUS_META } from "../../data/constants";
 import { Badge, StatCard } from "../../components/ui/Primitives";
 
 export default function AdminDashboard() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState({
     students: 0,
     companies: 0,
@@ -95,20 +97,20 @@ export default function AdminDashboard() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-navy-950 dark:text-white">
-            Administrator Dashboard
+            {t("admin.dashboardTitle")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Platform oversight for students, Moroccan companies, verification, tickets, subscriptions, and applications.
+            {t("admin.dashboardSubtitle")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/admin/tickets" className="estage-btn-secondary">
             <Ticket className="h-4 w-4" />
-            <span>Support Tickets</span>
+            <span>{t("nav.tickets")}</span>
           </Link>
           <Link to="/admin/companies" className="estage-btn-primary">
             <ShieldCheck className="h-4 w-4" />
-            <span>Verification & Directory</span>
+            <span>{t("nav.verifyCompanies")}</span>
           </Link>
         </div>
       </div>
@@ -116,31 +118,31 @@ export default function AdminDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           icon={Users}
-          label="Students"
+          label={t("admin.students")}
           value={loading ? "—" : stats.students}
           accent="violet"
         />
         <StatCard
           icon={Building2}
-          label="Companies"
+          label={t("admin.companies")}
           value={loading ? "—" : stats.companies}
           accent="blue"
         />
         <StatCard
           icon={FileText}
-          label="Applications"
+          label={t("admin.applications")}
           value={loading ? "—" : stats.applications}
           accent="emerald"
         />
         <StatCard
           icon={Ticket}
-          label="Open Tickets"
+          label={t("admin.openTickets")}
           value={loading ? "—" : stats.openTickets}
           accent="amber"
         />
         <StatCard
           icon={Crown}
-          label="Pending Premium"
+          label={t("admin.pendingPremium")}
           value={loading ? "—" : stats.pendingSubs}
           accent="violet"
         />
@@ -150,13 +152,13 @@ export default function AdminDashboard() {
         <section className="estage-card p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-navy-950 dark:text-white">
-              Unverified Companies
+              {t("admin.unverifiedCompanies")}
             </h2>
             <Link
               to="/admin/companies"
               className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
             >
-              Manage all <ArrowRight className="h-3.5 w-3.5" />
+              {t("admin.manageAll")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           {unverifiedCompanies.length === 0 ? (
@@ -190,13 +192,13 @@ export default function AdminDashboard() {
         <section className="estage-card p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-navy-950 dark:text-white">
-              Latest Applications
+              {t("admin.latestApps")}
             </h2>
             <Link
               to="/admin/reports"
               className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:underline dark:text-violet-300"
             >
-              View reports <ArrowRight className="h-3.5 w-3.5" />
+              {t("admin.viewReports")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           {recentApps.length === 0 ? (
