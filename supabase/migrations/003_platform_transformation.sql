@@ -219,7 +219,12 @@ begin
       if new.verified_by is null and auth.uid() is not null then
         new.verified_by := auth.uid();
       end if;
-    elsif new.is_verified = true and old.is_verified is distinct from true then
+    elsif tg_op = 'UPDATE' and new.is_verified = true and old.is_verified is distinct from true then
+      new.verification_status := 'verified';
+      if new.verified_at is null then
+        new.verified_at := now();
+      end if;
+    elsif tg_op = 'INSERT' and new.is_verified = true then
       new.verification_status := 'verified';
       if new.verified_at is null then
         new.verified_at := now();

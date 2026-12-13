@@ -16,17 +16,6 @@ begin
 end;
 $$;
 
--- Helper: role check using security definer to avoid recursive RLS
-create or replace function public.current_user_role()
-returns text
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select role from public.profiles where id = auth.uid();
-$$;
-
 -- ============================================================================
 -- 1. PROFILES
 -- ============================================================================
@@ -41,6 +30,18 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Helper: role check using security definer to avoid recursive RLS
+-- Must be created AFTER public.profiles exists
+create or replace function public.current_user_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select role from public.profiles where id = auth.uid();
+$$;
 
 drop trigger if exists trg_profiles_updated_at on public.profiles;
 create trigger trg_profiles_updated_at
@@ -353,10 +354,12 @@ alter table public.notifications enable row level security;
 alter table public.support_messages enable row level security;
 
 -- PROFILES POLICIES
+drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "Companies can view applicant profiles" on public.profiles;
 create policy "Companies can view applicant profiles"
   on public.profiles for select
   using (
@@ -367,25 +370,30 @@ create policy "Companies can view applicant profiles"
     )
   );
 
+drop policy if exists "Admins can view all profiles" on public.profiles;
 create policy "Admins can view all profiles"
   on public.profiles for select
   using (public.current_user_role() = 'admin');
 
+drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+drop policy if exists "Admins can update any profile" on public.profiles;
 create policy "Admins can update any profile"
   on public.profiles for update
   using (public.current_user_role() = 'admin');
 
 -- STUDENT PROFILES POLICIES
+drop policy if exists "Students can manage own academic profile" on public.student_profiles;
 create policy "Students can manage own academic profile"
   on public.student_profiles for all
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+drop policy if exists "Companies can view applicant student profiles" on public.student_profiles;
 create policy "Companies can view applicant student profiles"
   on public.student_profiles for select
   using (
@@ -396,34 +404,41 @@ create policy "Companies can view applicant student profiles"
     )
   );
 
+drop policy if exists "Admins can view all student profiles" on public.student_profiles;
 create policy "Admins can view all student profiles"
   on public.student_profiles for select
   using (public.current_user_role() = 'admin');
 
 -- COMPANIES POLICIES
+drop policy if exists "Authenticated users can view companies" on public.companies;
 create policy "Authenticated users can view companies"
   on public.companies for select
   using (auth.role() = 'authenticated');
 
+drop policy if exists "Company owners can insert own company" on public.companies;
 create policy "Company owners can insert own company"
   on public.companies for insert
   with check (auth.uid() = owner_id and public.current_user_role() = 'company');
 
+drop policy if exists "Company owners can update own company" on public.companies;
 create policy "Company owners can update own company"
   on public.companies for update
   using (auth.uid() = owner_id)
   with check (auth.uid() = owner_id);
 
+drop policy if exists "Admins can manage all companies" on public.companies;
 create policy "Admins can manage all companies"
   on public.companies for all
   using (public.current_user_role() = 'admin');
 
 -- CV ANALYSES POLICIES
+drop policy if exists "Students can manage own CV analyses" on public.cv_analyses;
 create policy "Students can manage own CV analyses"
   on public.cv_analyses for all
   using (auth.uid() = student_id)
   with check (auth.uid() = student_id);
 
+drop policy if exists "Companies can view CV analyses of their applicants" on public.cv_analyses;
 create policy "Companies can view CV analyses of their applicants"
   on public.cv_analyses for select
   using (
@@ -434,11 +449,13 @@ create policy "Companies can view CV analyses of their applicants"
     )
   );
 
+drop policy if exists "Admins can view all CV analyses" on public.cv_analyses;
 create policy "Admins can view all CV analyses"
   on public.cv_analyses for select
   using (public.current_user_role() = 'admin');
 
 -- INTERNSHIP OFFERS POLICIES
+drop policy if exists "Authenticated users can view active offers" on public.internship_offers;
 create policy "Authenticated users can view active offers"
   on public.internship_offers for select
   using (
@@ -447,6 +464,7 @@ create policy "Authenticated users can view active offers"
     or public.current_user_role() = 'admin'
   );
 
+drop policy if exists "Company owners can manage own offers" on public.internship_offers;
 create policy "Company owners can manage own offers"
   on public.internship_offers for all
   using (
@@ -456,25 +474,30 @@ create policy "Company owners can manage own offers"
     exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
   );
 
+drop policy if exists "Admins can manage all offers" on public.internship_offers;
 create policy "Admins can manage all offers"
   on public.internship_offers for all
   using (public.current_user_role() = 'admin');
 
 -- APPLICATIONS POLICIES
+drop policy if exists "Students can view own applications" on public.applications;
 create policy "Students can view own applications"
   on public.applications for select
   using (auth.uid() = student_id);
 
+drop policy if exists "Students can create own applications" on public.applications;
 create policy "Students can create own applications"
   on public.applications for insert
   with check (auth.uid() = student_id);
 
+drop policy if exists "Companies can view applications to own company" on public.applications;
 create policy "Companies can view applications to own company"
   on public.applications for select
   using (
     exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
   );
 
+drop policy if exists "Companies can update applications to own company" on public.applications;
 create policy "Companies can update applications to own company"
   on public.applications for update
   using (
@@ -484,26 +507,31 @@ create policy "Companies can update applications to own company"
     exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid())
   );
 
+drop policy if exists "Admins can manage all applications" on public.applications;
 create policy "Admins can manage all applications"
   on public.applications for all
   using (public.current_user_role() = 'admin');
 
 -- SAVED COMPANIES POLICIES
+drop policy if exists "Students manage own saved companies" on public.saved_companies;
 create policy "Students manage own saved companies"
   on public.saved_companies for all
   using (auth.uid() = student_id)
   with check (auth.uid() = student_id);
 
 -- NOTIFICATIONS POLICIES
+drop policy if exists "Users view own notifications" on public.notifications;
 create policy "Users view own notifications"
   on public.notifications for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users update own notifications" on public.notifications;
 create policy "Users update own notifications"
   on public.notifications for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Companies can notify their applicants" on public.notifications;
 create policy "Companies can notify their applicants"
   on public.notifications for insert
   with check (
@@ -517,11 +545,13 @@ create policy "Companies can notify their applicants"
   );
 
 -- SUPPORT MESSAGES POLICIES
+drop policy if exists "Users manage own support messages" on public.support_messages;
 create policy "Users manage own support messages"
   on public.support_messages for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Admins view all support messages" on public.support_messages;
 create policy "Admins view all support messages"
   on public.support_messages for select
   using (public.current_user_role() = 'admin');
@@ -537,18 +567,22 @@ values
 on conflict (id) do nothing;
 
 -- CVs: student owns <user_id>/filename
+drop policy if exists "Students upload own CVs" on storage.objects;
 create policy "Students upload own CVs"
   on storage.objects for insert
   with check (bucket_id = 'cvs' and auth.uid()::text = (storage.foldername(name))[1]);
 
+drop policy if exists "Students read own CVs" on storage.objects;
 create policy "Students read own CVs"
   on storage.objects for select
   using (bucket_id = 'cvs' and auth.uid()::text = (storage.foldername(name))[1]);
 
+drop policy if exists "Students delete own CVs" on storage.objects;
 create policy "Students delete own CVs"
   on storage.objects for delete
   using (bucket_id = 'cvs' and auth.uid()::text = (storage.foldername(name))[1]);
 
+drop policy if exists "Companies read applicant CVs" on storage.objects;
 create policy "Companies read applicant CVs"
   on storage.objects for select
   using (
@@ -561,32 +595,39 @@ create policy "Companies read applicant CVs"
     )
   );
 
+drop policy if exists "Admins read all CVs" on storage.objects;
 create policy "Admins read all CVs"
   on storage.objects for select
   using (bucket_id = 'cvs' and public.current_user_role() = 'admin');
 
 -- Avatars: public read, user owns <user_id>/...
+drop policy if exists "Public read avatars" on storage.objects;
 create policy "Public read avatars"
   on storage.objects for select
   using (bucket_id = 'avatars');
 
+drop policy if exists "Users upload own avatar" on storage.objects;
 create policy "Users upload own avatar"
   on storage.objects for insert
   with check (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
 
+drop policy if exists "Users update own avatar" on storage.objects;
 create policy "Users update own avatar"
   on storage.objects for update
   using (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
 
 -- Logos: public read, user owns <user_id>/...
+drop policy if exists "Public read logos" on storage.objects;
 create policy "Public read logos"
   on storage.objects for select
   using (bucket_id = 'logos');
 
+drop policy if exists "Companies upload own logo" on storage.objects;
 create policy "Companies upload own logo"
   on storage.objects for insert
   with check (bucket_id = 'logos' and auth.uid()::text = (storage.foldername(name))[1]);
 
+drop policy if exists "Companies update own logo" on storage.objects;
 create policy "Companies update own logo"
   on storage.objects for update
   using (bucket_id = 'logos' and auth.uid()::text = (storage.foldername(name))[1]);
