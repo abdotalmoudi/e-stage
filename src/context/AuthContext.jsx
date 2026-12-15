@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const AuthContext = createContext(null);
@@ -11,6 +11,8 @@ export function AuthProvider({ children }) {
   const [companyProfile, setCompanyProfile] = useState(null);
   const [latestCv, setLatestCv] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const currentUserIdRef = useRef(null);
 
   const loadAccountData = useCallback(async (authUser) => {
     if (!supabase || !authUser) {
@@ -31,7 +33,6 @@ export function AuthProvider({ children }) {
 
       prof = data || null;
 
-      // If trigger didn't run or tables were reset for an existing auth user, recreate minimal profile safely
       if (!prof && !error) {
         const metaRole =
           authUser.user_metadata?.role === "company" ? "company" : "student";
@@ -87,7 +88,6 @@ export function AuthProvider({ children }) {
       console.warn("Failed to load profile:", err);
     }
 
-    // Ensure role is never left null for an authenticated user (prevents redirect loops)
     if (!prof) {
       const safeMetaRole =
         authUser.user_metadata?.role === "company" ? "company" : "student";
@@ -160,6 +160,7 @@ export function AuthProvider({ children }) {
         if (!active) return;
         const currentSession = data?.session || null;
         if (currentSession?.user) {
+          currentUserIdRef.current = currentSession.user.id;
           await loadAccountData(currentSession.user);
         }
         if (!active) return;
@@ -172,23 +173,37 @@ export function AuthProvider({ children }) {
       });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      async (_event, nextSession) => {
+      async (event, nextSession) => {
         if (!active) return;
+
         if (nextSession?.user) {
-          setLoading(true);
-          await loadAccountData(nextSession.user);
-          if (!active) return;
+          const isNewUser = currentUserIdRef.current !== nextSession.user.id;
+          currentUserIdRef.current = nextSession.user.id;
+
+          // Only show full-page loading when signing in with a new user, not on token refresh / window focus
+          if (isNewUser && !currentUserIdRef.current) {
+            setLoading(true);
+          }
+
           setSession(nextSession);
-          setUser(nextSession.user);
-        } else {
+          setUser((prev) => (prev?.id === nextSession.user.id ? prev : nextSession.user));
+
+          // Refresh profile silently in background on TOKEN_REFRESHED
+          if (event !== "TOKEN_REFRESHED" || isNewUser) {
+            await loadAccountData(nextSession.user);
+          }
+
+          if (active) setLoading(false);
+        } else if (event === "SIGNED_OUT") {
+          currentUserIdRef.current = null;
           setSession(null);
           setUser(null);
           setProfile(null);
           setStudentProfile(null);
           setCompanyProfile(null);
           setLatestCv(null);
+          setLoading(false);
         }
-        setLoading(false);
       }
     );
 
@@ -224,6 +239,7 @@ export function AuthProvider({ children }) {
       };
     }
 
+    if (data.user) currentUserIdRef.current = data.user.id;
     setSession(data.session || null);
     setUser(data.user || null);
     return { data, profile: loadedProfile };
@@ -256,6 +272,7 @@ export function AuthProvider({ children }) {
 
     const needsEmailConfirmation = Boolean(data.user && !data.session);
     if (data.session?.user) {
+      currentUserIdRef.current = data.session.user.id;
       await loadAccountData(data.session.user);
       setSession(data.session);
       setUser(data.session.user);
@@ -316,6 +333,7 @@ export function AuthProvider({ children }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    currentUserIdRef.current = null;
     setSession(null);
     setUser(null);
     setProfile(null);
