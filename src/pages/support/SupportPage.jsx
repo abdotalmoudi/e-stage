@@ -33,19 +33,35 @@ const SUGGESTED_PROMPTS = [
   "كيفاش نتابع طلبات التدريب ديالي في ATS؟",
 ];
 
+const CHAT_STORAGE_KEY = "estage_support_chat_state";
+
+function getInitialSavedChat() {
+  try {
+    const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 export default function SupportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, profile, role } = useAuth();
   const { t } = useLanguage();
 
+  const savedChat = getInitialSavedChat();
+
   const initialTab = searchParams.get("tab") === "tickets" ? "tickets" : "ai";
   const [activeTab, setActiveTab] = useState(initialTab);
 
-  // AI Support State
+  // AI Support State (initialized from sessionStorage so nothing is lost on window switch/refresh)
   const [conversations, setConversations] = useState([]);
-  const [activeConvId, setActiveConvId] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
+  const [activeConvId, setActiveConvId] = useState(savedChat?.activeConvId || null);
+  const [messages, setMessages] = useState(
+    Array.isArray(savedChat?.messages) ? savedChat.messages : []
+  );
+  const [input, setInput] = useState(savedChat?.input || "");
   const [attachments, setAttachments] = useState([]);
   const [streamingReply, setStreamingReply] = useState("");
   const [sendingAi, setSendingAi] = useState(false);
@@ -69,6 +85,18 @@ export default function SupportPage() {
   const [creatingTicket, setCreatingTicket] = useState(false);
   const [ticketFeedback, setTicketFeedback] = useState("");
 
+  // Persist current AI chat state automatically on every change
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        CHAT_STORAGE_KEY,
+        JSON.stringify({ messages, activeConvId, input })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages, activeConvId, input]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamingReply]);
@@ -80,23 +108,24 @@ export default function SupportPage() {
       .select("*")
       .eq("user_id", user.id)
       .order("last_message_at", { ascending: false });
-    setConversations(data || []);
-    if (data?.length && !activeConvId) {
-      setActiveConvId(data[0].id);
+    if (data) {
+      setConversations(data);
+      if (data.length && !activeConvId && messages.length === 0) {
+        setActiveConvId(data[0].id);
+      }
     }
   };
 
   const loadMessages = async (convId) => {
-    if (!supabase || !convId) {
-      setMessages([]);
-      return;
-    }
+    if (!supabase || !convId) return;
     const { data } = await supabase
       .from("ai_messages")
       .select("*")
       .eq("conversation_id", convId)
       .order("created_at", { ascending: true });
-    setMessages(data || []);
+    if (data && data.length > 0) {
+      setMessages(data);
+    }
   };
 
   const loadTickets = async () => {
@@ -111,7 +140,9 @@ export default function SupportPage() {
   }, [user?.id, role]);
 
   useEffect(() => {
-    loadMessages(activeConvId);
+    if (activeConvId) {
+      loadMessages(activeConvId);
+    }
   }, [activeConvId]);
 
   useEffect(() => {
@@ -198,6 +229,7 @@ export default function SupportPage() {
         const decoder = new TextDecoder();
         let buffer = "";
         let convIdFromStream = activeConvId;
+        let fullStreamText = "";
 
         while (true) {
           const { value, done } = await reader.read();
@@ -214,6 +246,7 @@ export default function SupportPage() {
                 convIdFromStream = evt.conversationId;
                 setActiveConvId(evt.conversationId);
               } else if (evt.type === "delta" && evt.content) {
+                fullStreamText += evt.content;
                 setStreamingReply((prev) => prev + evt.content);
               } else if (evt.type === "error") {
                 setAiError(evt.error);
@@ -223,13 +256,48 @@ export default function SupportPage() {
             }
           }
         }
+
+        if (fullStreamText) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `ai-${Date.now()}`,
+              role: "assistant",
+              content: fullStreamText,
+              created_at: new Date().toISOString(),
+            },
+          ]);
+        }
         setStreamingReply("");
         await loadConversations();
         if (convIdFromStream) await loadMessages(convIdFromStream);
       } else {
         const data = await res.json();
-        if (data.conversationId) {
+        const replyContent =
+          data?.reply ||
+          data?.message ||
+          data?.content ||
+          data?.text ||
+          data?.response ||
+          "";
+
+        if (data?.conversationId) {
           setActiveConvId(data.conversationId);
+        }
+
+        if (replyContent) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `ai-${Date.now()}`,
+              role: "assistant",
+              content: replyContent,
+              created_at: new Date().toISOString(),
+            },
+          ]);
+        }
+
+        if (data?.conversationId) {
           await loadConversations();
           await loadMessages(data.conversationId);
         }
@@ -247,18 +315,29 @@ export default function SupportPage() {
   };
 
   const handleNewConversation = () => {
+    try {
+      sessionStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     setActiveConvId(null);
     setMessages([]);
+    setInput("");
     setStreamingReply("");
     setAiError("");
+  };
+
+  const handleSelectConversation = async (convId) => {
+    setActiveConvId(convId);
+    setMessages([]);
+    await loadMessages(convId);
   };
 
   const handleDeleteConversation = async (id) => {
     if (!supabase) return;
     await supabase.from("ai_conversations").delete().eq("id", id);
     if (activeConvId === id) {
-      setActiveConvId(null);
-      setMessages([]);
+      handleNewConversation();
     }
     loadConversations();
   };
@@ -444,7 +523,7 @@ export default function SupportPage() {
                   >
                     <button
                       type="button"
-                      onClick={() => setActiveConvId(c.id)}
+                      onClick={() => handleSelectConversation(c.id)}
                       className="min-w-0 flex-1 truncate text-start"
                     >
                       {c.title}
@@ -841,16 +920,16 @@ export default function SupportPage() {
                       key={r.id}
                       className={`rounded-xl p-3 ${
                         r.sender_role === "admin"
-                          ? "border border-emerald-200 bg-emerald-50/70 dark:border-emerald-800/40 dark:bg-emerald-950/20"
-                          : "border border-lavender-200 bg-white dark:border-navy-700 dark:bg-navy-900"
+                          ? "bg-violet-50 text-violet-950 dark:bg-violet-950/30 dark:text-violet-100"
+                          : "bg-slate-100 dark:bg-navy-850"
                       }`}
                     >
-                      <p className="font-bold text-navy-950 dark:text-white">
-                        {r.sender?.full_name || r.sender_role} ·{" "}
-                        <span className="font-normal text-slate-400">
+                      <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span>{r.sender?.full_name || r.sender_role}</span>
+                        <span className="text-slate-400">
                           {new Date(r.created_at).toLocaleString()}
                         </span>
-                      </p>
+                      </div>
                       <p className="mt-1 whitespace-pre-line">{r.message}</p>
                     </div>
                   ))}
@@ -860,10 +939,10 @@ export default function SupportPage() {
                   <input
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Add a reply..."
-                    className="estage-input min-w-0 flex-1"
+                    placeholder="Write a reply..."
+                    className="estage-input flex-1"
                   />
-                  <button type="submit" className="estage-btn-primary !px-3.5">
+                  <button type="submit" className="estage-btn-primary !px-4">
                     <Send className="h-4 w-4" />
                   </button>
                 </form>
